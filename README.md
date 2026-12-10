@@ -81,8 +81,9 @@ flowchart TB
 
 ## 📚 5. Documentação e Artefatos Acadêmicos
 
-* 📄 **[Documentação Final Completa (Markdown)](docs/DOCUMENTACAO_FINAL_SGEA.md)**
-* 📋 **[Levantamento de Requisitos — IFNMG Campus Janaúba](docs/LEVANTAMENTO_REQUISITOS_IFNMG.md)** (e evidências originais em [`docs/evidencias/`](docs/evidencias/))
+* 📄 **[Documentação Final Completa (Markdown)](docs/DOCUMENTACAO_FINAL_SGEA.md)** · **[PDF](docs/DOCUMENTA%C3%87%C3%83O%20T%C3%89CNICA%20E%20ARQUITETURAL%20DO%20PROJETO%20FINAL_.pdf)** · **[Word (.docx)](docs/SGEA_Documentacao_Final.docx)**
+* 🎯 **[Apresentação Final — Slides (PDF)](docs/Sistema%20de%20Gerenciamento%20de%20Eventos%20Acad%C3%AAmicos.pptx%20%283%29.pdf)**
+* 📋 **[Levantamento de Requisitos — IFNMG Campus Janaúba](docs/LEVANTAMENTO_REQUISITOS_IFNMG_JANAUBA.md)** (e evidências originais em [`docs/evidencias/`](docs/evidencias/))
 * 📐 **[Diagrama de Casos de Uso UML (OOAD) & Fluxo da IV Semana Integrada](docs/CASO_DE_USO_IV_SEMANA_INTEGRADA.md)**
 
 ---
