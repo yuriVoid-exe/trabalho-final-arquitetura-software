@@ -126,7 +126,7 @@ class DashboardViewModel:
     def update_user_role(self, user_id: str, role: str) -> bool:
         try:
             self.api.update_user_role(self.auth_vm.token, user_id, role)
-            st.session_state.dash_toast = "Papel RBAC atualizado!"
+            st.session_state.dash_toast = "Perfil de acesso atualizado!"
             return True
         except ApiError as exc:
             st.session_state.dash_error = exc.detail

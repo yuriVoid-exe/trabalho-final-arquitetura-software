@@ -50,7 +50,7 @@ class RegistrationDTO(BaseModel):
 
 
 class EventRegistrantDTO(BaseModel):
-    """Projeção LGPD (RNF-01): contém apenas o nome do inscrito."""
+    """Projeção LGPD: contém apenas o nome do inscrito."""
 
     registration_id: str
     event_id: str
