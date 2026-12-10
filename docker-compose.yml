@@ -109,6 +109,28 @@ services:
     networks:
       - sgea-net
 
+  frontend:
+    build: .
+    container_name: sgea-frontend
+    command: streamlit run sgea/src/frontend/app.py --server.port 8501 --server.address 0.0.0.0 --server.headless true
+    ports:
+      - "8501:8501"
+    environment:
+      AUTH_SERVICE_URL: http://auth-service:8001
+      ORCHESTRATOR_URL: http://orchestrator:8000
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      orchestrator:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - sgea-net
+
 volumes:
   auth_data:
   events_data:

@@ -17,6 +17,9 @@ ENV UV_COMPILE_BYTECODE=1 \
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-install-project --no-dev
 
-# Copia o código-fonte do SGEA e cria diretório para volume de dados
+# Copia o código-fonte do SGEA e o tema do Streamlit (.streamlit/config.toml)
 COPY sgea ./sgea
+COPY .streamlit ./.streamlit
+
+# Cria diretório para volume de dados
 RUN mkdir -p /app/data
