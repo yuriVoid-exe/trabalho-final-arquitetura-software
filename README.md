@@ -1,185 +1,106 @@
 # 🎓 SGEA — Sistema de Gerenciamento de Eventos Acadêmicos
 
-> Projeto desenvolvido como trabalho final da disciplina de **Arquitetura de Software**, combinando **Arquitetura Orientada a Serviços (SOA)** na camada corporativa/de borda com **Microsserviços orientados a domínio** e comunicação interna via **gRPC**.
+> Projeto Final da disciplina de **Arquitetura de Software** (**IFNMG**), unindo **SOA Corporativo**, **Microsserviços de Domínio**, **gRPC/Protobuf**, **Padrão Saga** e **Frontend Reativo MVVM**, validado com levantamento de requisitos reais junto ao **IFNMG — Campus Janaúba**.
+
+* **Autores:** Gabriela Vitória Aquino Pereira · Yuri Matheus Sousa dos Santos
+* **Professor:** Felipe Augusto Oliveira Mota
+* **Ano:** 2026
 
 ---
 
 ## 📌 1. Contexto do Problema
 
-Uma universidade necessita de uma plataforma centralizada para gerenciar eventos acadêmicos como **semanas acadêmicas, palestras e minicursos**. Para garantir reuso institucional, escalabilidade e independência evolutiva, a equipe de TI estabeleceu uma arquitetura híbrida que separa:
+Instituições acadêmicas como o **IFNMG Campus Janaúba** organizam anualmente eventos científicos, culturais, esportivos e de extensão (com destaque para a **IV Semana Integrada do Conhecimento**, mostras técnicas, JIFENMG e ações em espaços da cidade como Sindicato Rural e Biblioteca Municipal).
 
-1. **Serviços Corporativos Reutilizáveis (SOA):** Serviços de caráter transversal com contrato formal (OpenAPI/Swagger), passíveis de consumo por outros sistemas da universidade (ex.: **Autenticação** e **Notificações**).
-2. **Microsserviços de Domínio:** Serviços pequenos, coesos e desacoplados, com isolamento estrito de dados (*Database-per-Service*), responsáveis pelas regras específicas do negócio de eventos (ex.: **Eventos** e **Inscrições**).
-3. **Camada de Orquestração e Borda:** Responsável por expor a API pública unificada (REST/JSON) e coordenar fluxos distribuídos entre múltiplos serviços (ex.: **Orquestrador**).
-
----
-
-## 👥 2. Perfis de Usuário e Controle de Acesso (RBAC + JWT)
-
-O controle de acesso é implementado via tokens **JWT (*JSON Web Tokens*)** contendo as *claims* de identidade e papel (*Role-Based Access Control* — RBAC). Todas as rotas protegidas validam o token e a permissão correspondente ao perfil antes de executar ou orquestrar qualquer ação.
-
-| Perfil | Responsabilidades e Permissões |
-| :--- | :--- |
-| **Administrador** | Gerencia usuários, aprova ou rejeita eventos submetidos e visualiza relatórios gerais do sistema. |
-| **Organizador** | Cria e edita seus próprios eventos, consulta a lista de inscritos e realiza o registro de presença dos participantes. |
-| **Participante** | Consulta eventos disponíveis, realiza inscrição, cancela inscrição e emite certificado de participação. |
+O **SGEA** centraliza todo o ciclo de vida desses eventos, resolvendo problemas críticos levantados em campo:
+* Prevenção de *overbooking* em picos de abertura de inscrições (50–200 acessos simultâneos);
+* Bloqueio automático de choque de horários apenas entre minicursos de vagas limitadas;
+* Privacidade **LGPD** para menores e visitantes (exibição restrita ao nome nas listas de presença);
+* Emissão e validação pública de certificados com carga horária e código verificável (`SGEA-XXXXXXXX`);
+* Reaproveitamento institucional de **Autenticação** e **Notificações** por outros sistemas do campus.
 
 ---
 
-## 🏗️ 3. Arquitetura do Sistema
-
-### Topologia de Serviços (Mínimo de 5 Serviços Independentes)
-
-Cada serviço executa em seu próprio container/porta e possui responsabilidade única:
-
-1. **`auth-service` (SOA / Borda):** Gestão de usuários, autenticação, emissão/validação de JWT e RBAC. Expõe contrato formal REST/OpenAPI para reuso por outros sistemas da universidade e interface gRPC para validação interna rápida.
-2. **`notification-service` (SOA / Borda):** Serviço corporativo de disparo de notificações (confirmações de inscrição, avisos de eventos, certificados). Expõe contrato formal REST/OpenAPI e servidor gRPC para consumo interno.
-3. **`events-service` (Microsserviço de Domínio):** Cadastro, edição, aprovação, consulta de eventos, controle de vagas e registro de presença. Banco de dados próprio.
-4. **`registrations-service` (Microsserviço de Domínio):** Gestão de inscrições, cancelamentos, verificação de duplicidade e emissão de certificados. Banco de dados próprio.
-5. **`orchestrator-service` (API Gateway / Orquestrador):** Ponto de entrada REST/JSON para o cliente do SGEA e coordenador de fluxos compostos via chamadas gRPC assíncronas.
-
-### Diagrama Arquitetural
+## 🏗️ 2. Arquitetura do Sistema (SOA + Microsserviços + gRPC + MVVM)
 
 ```mermaid
-flowchart LR
-    Client["Cliente / Frontend / Postman"] -->|REST / JSON + JWT| Orch["Orquestrador (FastAPI)"]
-    Ext["Outros Sistemas da Universidade"] -->|REST / JSON + OpenAPI| AuthSOA["Auth Service (SOA)"]
-    Ext -->|REST / JSON + OpenAPI| NotifSOA["Notification Service (SOA)"]
+flowchart TB
+    User["📱 Alunos / Organizadores / Admin\n(Celular 4G via Cloudflare Tunnel / Desktop)"] -->|HTTP/WSS :8501| UI["🖥️ sgea-frontend\n(Streamlit MVVM :8501)"]
+    Ext["🏛️ Sistemas Externos IFNMG (SUAP)"] -.->|REST/OpenAPI| Auth["🔐 sgea-auth-service (SOA)\nREST :8001 | gRPC :50051"]
+    Ext -.->|REST/OpenAPI| Notif["📬 sgea-notification-service (SOA)\nREST :8004 | gRPC :50054"]
 
-    subgraph Camada Interna - Comunicação Assíncrona gRPC / Protobuf
-        Orch -->|gRPC| AuthSOA
-        Orch -->|gRPC| Events["Events Service (Domínio)"]
-        Orch -->|gRPC| Reg["Registrations Service (Domínio)"]
-        Orch -->|gRPC| NotifSOA
-    end
+    UI -->|REST/JSON + JWT| Orch["⚡ sgea-orchestrator\n(API Gateway + Saga :8000)"]
+    UI -.->|Login / Cadastro| Auth
 
-    AuthSOA --- DB1[("DB Auth\n(Isolado)")]
-    Events --- DB2[("DB Events\n(Isolado)")]
-    Reg --- DB3[("DB Registrations\n(Isolado)")]
-    NotifSOA --- DB4[("DB Notifications\n(Isolado)")]
-```
+    Orch ==>|gRPC HTTP/2| Auth
+    Orch ==>|gRPC HTTP/2| Events["📅 sgea-events-service (Domínio)\ngRPC :50052 | Health :8002"]
+    Orch ==>|gRPC HTTP/2| Regs["🎟️ sgea-registrations-service (Domínio)\ngRPC :50053 | Health :8003"]
+    Orch ==>|gRPC HTTP/2| Notif
+    Notif -.->|gRPC ValidateToken| Auth
 
-### Exemplo de Fluxo Orquestrado (Inscrição em Evento)
-
-1. O **Participante** envia `POST /api/v1/inscricoes` ao **Orquestrador** portando seu token JWT.
-2. O **Orquestrador** valida autenticação/papel RBAC e consulta o **Events Service** via **gRPC** para confirmar existência do evento, status aprovado e disponibilidade de vagas.
-3. Estando válido, o **Orquestrador** aciona o **Registrations Service** via **gRPC** para persistir a inscrição no banco isolado (validando duplicidade).
-4. Com a inscrição confirmada, o **Orquestrador** dispara de forma assíncrona o **Notification Service** via **gRPC** para registrar/enviar a notificação de confirmação.
-5. O **Orquestrador** traduz a resposta gRPC e retorna HTTP `201 Created` ao cliente.
-
----
-
-## ⚖️ 4. Decisões Arquiteturais (Requisitos Originais vs. Arquitetura Implementada)
-
-Durante a concepção técnica do SGEA, optou-se por evoluir a stack e o protocolo de comunicação interna propostos inicialmente, mantendo integralmente os princípios arquiteturais exigidos (SOA + Microsserviços + Isolamento de Dados + RBAC), porém eliminando gargalos de performance e fragilidades de contrato.
-
-### Quadro Comparativo
-
-| Aspecto | Requisito Original | Arquitetura Atualizada (SGEA) |
-| :--- | :--- | :--- |
-| **Framework Web** | Python + **Flask** | Python + **FastAPI** |
-| **Comunicação** | 100% **REST/JSON** (externa e interna) | **Híbrida:** REST/JSON na borda (SOA/Gateway) + **gRPC (Protobuf)** na comunicação interna |
-| **Contratos Formais** | OpenAPI/Swagger via extensões (`flask-smorest` / `flasgger`) | **Duplo Contrato:** `.proto` (tipagem estrita interna) + **OpenAPI nativo** (FastAPI) na camada SOA/borda |
-| **Orquestração** | Chamadas REST síncronas encadeadas | Chamadas **gRPC assíncronas** (`asyncio`) coordenadas pelo Orquestrador |
-| **Banco de Dados** | SQLite isolado por serviço | **SQLite ou PostgreSQL isolado** por serviço (*Database-per-Service*) |
-| **Padronização de Erros** | Verbos HTTP + Status Codes (`200, 201, 400, 401, 403, 404, 409`) | Status HTTP na borda + **mapeamento direto de Status Codes gRPC** internos |
-| **Infraestrutura e Testes** | Docker Compose opcional; Postman ou `pytest` | **Docker Compose obrigatório** (subida com 1 comando) + **suíte `pytest`** (REST e gRPC) |
-
----
-
-### Justificativa das Decisões (ADRs)
-
-#### 🔹 ADR-001: Substituição de Flask por FastAPI
-* **Motivação:** O Flask possui natureza síncrona (WSGI) por padrão e exige bibliotecas de terceiros (`flasgger`, `flask-smorest`, `marshmallow`) para gerar documentação OpenAPI e validar esquemas de entrada/saída.
-* **Decisão:** Adotar **FastAPI** (ASGI) em todos os serviços de borda/SOA.
-* **Benefícios:** Suporte nativo a `async/await` (essencial para um Orquestrador que aguarda múltiplas chamadas de rede sem bloquear threads), validação estrita via **Pydantic** e geração automática de contratos **OpenAPI/Swagger** sem código boilerplate.
-
-#### 🔹 ADR-002: Arquitetura Híbrida de Comunicação (REST/JSON na Borda + gRPC/Protobuf Interno)
-* **Motivação:** Em arquiteturas de microsserviços, a comunicação interna inteiramente baseada em REST/JSON adiciona sobrecarga de serialização textual, maior latência e ausência de contrato binário rígido entre serviços internos.
-* **Decisão:** Manter **REST/JSON** exclusivamente na camada de exposição externa (Orquestrador/Gateway e interfaces SOA consumíveis por terceiros) e adotar **gRPC sobre HTTP/2 com Protocol Buffers (`.proto`)** para toda a comunicação interna entre microsserviços.
-* **Benefícios:**
-  1. **Alta Performance:** Serialização binária compacta e multiplexação de requisições via HTTP/2.
-  2. **Contratos Estritos:** Os arquivos `.proto` atuam como fonte única de verdade (*Single Source of Truth*) entre produtores e consumidores internos, evitando quebras silenciosas de payload.
-  3. **Compatibilidade SOA Preservada:** Sistemas externos da universidade continuam consumindo os serviços corporativos via REST/JSON documentado em OpenAPI, sem precisar implementar clientes gRPC.
-
-#### 🔹 ADR-003: Mapeamento Semântico de Status Codes (gRPC ↔ HTTP)
-* **Motivação:** Com a introdução do gRPC interno, erros de domínio precisam atravessar a fronteira interna e serem apresentados ao cliente REST seguindo rigorosamente a semântica HTTP exigida.
-* **Decisão:** Implementar uma camada de tradução explícita no Orquestrador mapeando os `grpc.StatusCode` para os códigos HTTP da borda:
-
-| Significado de Negócio / Erro | Status Code gRPC (Interno) | Status Code HTTP (Borda REST) |
-| :--- | :--- | :--- |
-| Sucesso em consulta / atualização / criação | `OK` | `200 OK` / `201 Created` |
-| Dados inválidos ou regra de validação violada | `INVALID_ARGUMENT` | `400 Bad Request` |
-| Token JWT ausente, inválido ou expirado | `UNAUTHENTICATED` | `401 Unauthorized` |
-| Perfil RBAC sem permissão para a ação | `PERMISSION_DENIED` | `403 Forbidden` |
-| Evento, usuário ou inscrição inexistente | `NOT_FOUND` | `404 Not Found` |
-| Conflito (ex.: inscrição duplicada / evento lotado) | `ALREADY_EXISTS` / `FAILED_PRECONDITION` | `409 Conflict` |
-
-#### 🔹 ADR-004: Isolamento Estrito de Dados (*Database-per-Service*)
-* **Motivação:** Evitar acoplamento estrutural por banco de dados compartilhado, permitindo que cada microsserviço evolua seu esquema de forma autônoma.
-* **Decisão:** Cada microsserviço possui seu próprio banco de dados (SQLite ou instância/schema PostgreSQL totalmente isolado). Nenhuma tabela é acessada diretamente por outro serviço; toda leitura ou escrita entre domínios ocorre exclusivamente via contrato gRPC.
-
-#### 🔹 ADR-005: Containerização Unificada e Testes Automatizados (`pytest` + `uv`)
-* **Motivação:** Ambientes distribuídos com 5+ serviços são propensos a erros de configuração manual e regressões entre contratos REST e gRPC.
-* **Decisão:** Padronizar o gerenciamento de dependências Python com **`uv`**, orquestrar toda a topologia via **Docker Compose** (um único comando para subir toda a malha de serviços) e cobrir tanto as rotas REST/OpenAPI quanto os clientes/servidores gRPC com testes automatizados em **`pytest`**.
-
----
-
-## 🛠️ 5. Stack Tecnológica
-
-* **Linguagem:** Python 3.12+
-* **Gerenciador de Pacotes/Ambiente:** `uv`
-* **API / Borda SOA:** FastAPI + Uvicorn + Pydantic
-* **Comunicação Interna:** gRPC (`grpcio`, `grpcio-tools`) + Protocol Buffers (`.proto`)
-* **Autenticação / Segurança:** JWT (`PyJWT` / `python-jose`) + RBAC
-* **Persistência:** SQLite / PostgreSQL (isolado por serviço)
-* **Infraestrutura:** Docker & Docker Compose
-* **Testes:** `pytest` (+ `pytest-asyncio`, `httpx`)
-
----
-
-## 📂 6. Estrutura do Projeto
-
-```text
+    Auth --- DB1[("auth.db")]
+    Notif --- DB2[("notifications.db")]
+    Events --- DB3[("events.db")]
+    Regs --- DB4[("registrations.db")]Topologia dos 6 Serviços (Docker Compose)
+Container	Papel Arquitetural	Portas	Persistência Isolada
+sgea-auth-service	Serviço Corporativo SOA (JWT, RBAC e Usuários)	REST :8001 / gRPC :50051	auth.db (auth_data)
+sgea-notification-service	Serviço Corporativo SOA (Notificações e Logs)	REST :8004 / gRPC :50054	notifications.db (notifications_data)
+sgea-events-service	Microsserviço de Domínio (Eventos, aprovação e vagas)	gRPC :50052 / Health :8002	events.db (events_data)
+sgea-registrations-service	Microsserviço de Domínio (Inscrições, presença, certificados)	gRPC :50053 / Health :8003	registrations.db (registrations_data)
+sgea-orchestrator	API Gateway & Orquestrador Saga	REST :8000	Stateless
+sgea-frontend	Interface Web Reativa (Streamlit MVVM)	HTTP/WSS :8501	Stateless
+👥 3. Perfis de Usuário e Controle de Acesso (JWT + RBAC)
+Perfil	Permissões Principais
+Administrador (ADMIN)	Gerencia usuários (cria, altera papel, ativa/desativa e exclui), aprova/rejeita eventos e consulta relatórios gerais (incluindo população externa atendida).
+Organizador (ORGANIZER)	Submete e edita seus próprios eventos, define carga horária/certificação/remanejamento, visualiza inscritos (LGPD: apenas nome) e registra presença via celular.
+Participante (PARTICIPANT)	Consulta programação aprovada, realiza inscrição orquestrada, cancela vaga, consulta notificações e emite certificados verificáveis publicamente.
+⚖️ 4. Principais Decisões Arquiteturais (ADRs)
+Aspecto	Enunciado Original	Decisão Implementada no SGEA
+Framework Web	Python + Flask	Python + FastAPI (ASGI) — suporte nativo async/await, Pydantic v2 e OpenAPI automático.
+Comunicação	100% REST/JSON	Híbrida: REST/JSON na borda (Gateway/SOA) + gRPC/Protobuf (.proto) assíncrono na malha interna.
+Consistência	Fluxo síncrono simples	Padrão Saga Orquestrado com reserva atômica (ReserveSeat) e compensação automática (ReleaseSeat).
+Dados	Banco próprio por domínio	Database-per-Service estrito com volumes Docker isolados e SQLAlchemy assíncrono (aiosqlite).
+Interface	Não especificada	Streamlit no padrão MVVM com @st.fragment, @st.dialog e telas personalizadas por perfil RBAC.
+📚 5. Documentação e Artefatos Acadêmicos
+📄 Documentação Final Completa (Markdown)
+📋 Levantamento de Requisitos — IFNMG Campus Janaúba (e evidências originais em docs/evidencias/)
+📐 Diagrama de Casos de Uso UML (OOAD) & Fluxo da IV Semana Integrada
+📂 6. Estrutura do Repositório
+Text
 .
-├── docker-compose.yml        # Orquestração dos 5+ containers e redes internas
-├── main.py                   # Ponto de entrada / utilitário local
-├── pyproject.toml            # Dependências e configuração do projeto (uv)
-├── uv.lock                   # Lockfile determinístico das dependências
-├── README.md                 # Documentação arquitetural do SGEA
-└── sgea/
-    └── src/
-        ├── protos/           # Contratos formais .proto e stubs gRPC gerados
-        ├── auth_service/     # Serviço SOA de Autenticação e RBAC
-        ├── notification_service/ # Serviço SOA de Notificações
-        ├── events_service/   # Microsserviço de Domínio: Eventos
-        ├── registrations_service/ # Microsserviço de Domínio: Inscrições
-        └── orchestrator/     # Borda REST/OpenAPI e Orquestração gRPC
-```
-
----
-
-## 🚀 7. Como Executar e Testar
-
-### Subindo todo o ambiente com Docker Compose (Recomendado)
-
-```bash
-# Clonar o repositório
-git clone trabalho-final-arquitetura-software
-cd trabalho-final-arquitetura-software
-
-# Construir e iniciar todos os serviços em rede isolada
-docker compose up --build
-```
-
-Após a inicialização, a documentação interativa **OpenAPI (Swagger UI)** dos serviços de borda/SOA estará disponível nas respectivas portas configuradas (ex.: `http://localhost:8000/docs` para o Orquestrador).
-
-### Ambiente de Desenvolvimento Local com `uv`
-
-```bash
-# Instalar dependências reproduzíveis
-uv sync
-
-# Executar a suíte de testes automatizados (REST + gRPC)
+├── .streamlit/config.toml           # Tema dark + enableStaticServing
+├── Dockerfile                       # Build determinístico com uv
+├── docker-compose.yml               # Orquestração dos 6 containers na rede sgea-net
+├── pyproject.toml & uv.lock         # Dependências gerenciadas pelo uv
+├── docs/                            # Documentação final, requisitos IFNMG, UML e evidências
+├── scripts/
+│   ├── seed_iv_semana_integrada.py  # Popula cenário real da IV Semana Integrada
+│   └── build_hero_video.py          # Gerador dos vídeos de fundo (desktop/mobile)
+├── tests/                           # 32 testes automatizados (REST, gRPC, E2E Saga e v1.1 IFNMG)
+└── sgea/src/
+    ├── protos/                      # Contratos .proto e stubs gerados (_pb2 / _pb2_grpc)
+    ├── auth_service/                # Serviço SOA de Identidade e RBAC
+    ├── notification_service/        # Serviço SOA de Notificações
+    ├── events_service/              # Microsserviço de Domínio: Eventos
+    ├── registrations_service/       # Microsserviço de Domínio: Inscrições e Certificados
+    ├── orchestrator/                # API Gateway REST e Orquestração Saga gRPC
+    └── frontend/                    # Interface Streamlit MVVM (models, services, viewmodels, views)
+🚀 7. Como Executar, Popular e Testar
+Subir toda a arquitetura (Docker Compose)
+Bash
+docker compose up --build -d
+docker compose ps
+Interface Web (Streamlit MVVM): http://localhost:8501
+Swagger Orquestrador (Gateway): http://localhost:8000/docs
+Swagger Auth Service (SOA): http://localhost:8001/docs
+Swagger Notification Service (SOA): http://localhost:8004/docs
+Popular com o Caso de Uso (IV Semana Integrada do Conhecimento)
+Bash
+uv run python scripts/seed_iv_semana_integrada.py
+Contas de demonstração criadas pelo seed:
+Admin: admin@sgea.edu.br / admin123
+Organizador: coord.info@ifnmg.edu.br / ifnmg123
+Participantes: ana.agro@ifnmg.edu.br / ifnmg123 e lucas.info@ifnmg.edu.br / ifnmg123
+Executar a Suíte Completa de Testes (32 testes)
+Bash
 uv run pytest -v
-```

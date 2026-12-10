@@ -6,13 +6,11 @@ from sgea.src.frontend.viewmodels.auth_vm import AuthViewModel
 from sgea.src.frontend.viewmodels.dashboard_vm import DashboardViewModel
 from sgea.src.frontend.views.components import (
     render_certificate_card,
-    render_lottie_success,
 )
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
-AUTH_HERO_CSS = """
-<style>
+AUTH_HERO_CSS = """<style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 html, body, [class*="css"], .stApp {
@@ -20,12 +18,14 @@ html, body, [class*="css"], .stApp {
 }
 
 #MainMenu, footer, [data-testid="stToolbar"], [data-testid="stDecoration"],
-[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"], [data-testid="collapsedControl"] {
   display: none !important;
 }
+
 .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
   background: transparent !important;
 }
+
 html, body {
   background: #06100c !important;
 }
@@ -38,6 +38,7 @@ html, body {
   overflow: hidden;
   background: radial-gradient(circle at 20% 20%, #103b24 0%, #06100c 72%);
 }
+
 .hero-bg video, .hero-bg .poster {
   position: absolute;
   inset: 0;
@@ -45,14 +46,17 @@ html, body {
   height: 100%;
   object-fit: cover;
 }
+
 .hero-bg .poster {
   background-size: cover;
   background-position: center;
   display: none;
 }
+
 .hero-bg .v-mobile {
   display: none;
 }
+
 .hero-shade {
   position: fixed;
   inset: 0;
@@ -87,6 +91,7 @@ html, body {
   padding-bottom: 3rem !important;
   max-width: 540px !important;
 }
+
 @media (max-width: 768px) {
   .block-container {
     padding: 4.5vh 1rem 2rem !important;
@@ -97,6 +102,7 @@ html, body {
   from { opacity: 0; transform: translateY(18px); }
   to   { opacity: 1; transform: none; }
 }
+
 @keyframes dotPulse {
   0%, 100% { transform: scale(1); opacity: 1; }
   50%      { transform: scale(1.28); opacity: 0.7; }
@@ -127,6 +133,7 @@ div[class*="st-key-auth_glass"] {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
+
 .hero-chip i {
   display: inline-block;
   width: 0.52rem;
@@ -146,6 +153,7 @@ div[class*="st-key-auth_glass"] {
   letter-spacing: -0.025em !important;
   text-shadow: 0 2px 24px rgba(0, 0, 0, 0.48);
 }
+
 .hero-title .accent {
   color: #5ee08a;
 }
@@ -176,7 +184,7 @@ div[class*="st-key-auth_glass"] [data-testid="stCaptionContainer"] p {
   font-size: 0.85rem;
 }
 
-/* Inputs escuros translúcidos (corrige contraste no Light Mode e Autofill) */
+/* Inputs escuros translúcidos com texto branco garantido */
 div[class*="st-key-auth_glass"] [data-testid="stTextInputRootElement"],
 div[class*="st-key-auth_glass"] [data-baseweb="input"],
 div[class*="st-key-auth_glass"] [data-baseweb="base-input"] {
@@ -197,7 +205,7 @@ div[class*="st-key-auth_glass"] input {
   -webkit-text-fill-color: #ffffff !important;
   caret-color: #5ee08a !important;
   min-height: 46px;
-  font-size: 16px !important; /* evita zoom automático no iOS */
+  font-size: 16px !important;
 }
 
 div[class*="st-key-auth_glass"] input::placeholder {
@@ -217,14 +225,9 @@ div[class*="st-key-auth_glass"] [data-testid="stTextInputRootElement"] button {
   background: transparent !important;
   color: rgba(255, 255, 255, 0.85) !important;
 }
+
 div[class*="st-key-auth_glass"] [data-testid="stTextInputRootElement"] svg {
   fill: rgba(255, 255, 255, 0.85) !important;
-}
-
-/* Garante leitura escura caso o certificado validado seja exibido no cartão branco */
-div[class*="st-key-auth_glass"] .sgea-certificate h2,
-div[class*="st-key-auth_glass"] .sgea-certificate p {
-  color: #1E242B !important;
 }
 
 /* Segmented control em modo vidro escuro */
@@ -233,6 +236,7 @@ div[class*="st-key-auth_glass"] [data-baseweb="button-group"] {
   border-radius: 12px;
   padding: 3px;
 }
+
 div[class*="st-key-auth_glass"] button[kind="segmented_control"],
 div[class*="st-key-auth_glass"] button[kind="segmented_controlActive"] {
   border-radius: 10px !important;
@@ -240,17 +244,19 @@ div[class*="st-key-auth_glass"] button[kind="segmented_controlActive"] {
   color: rgba(255, 255, 255, 0.88) !important;
   border: none !important;
 }
+
 div[class*="st-key-auth_glass"] button[kind="segmented_controlActive"] {
   background: rgba(94, 224, 138, 0.22) !important;
   color: #5ee08a !important;
   font-weight: 700 !important;
 }
 
-/* Botão principal largura total com gradiente solar-esmeralda */
+/* Botão principal em verde esmeralda */
 div[class*="st-key-auth_glass"] [data-testid="stFormSubmitButton"],
 div[class*="st-key-auth_glass"] [data-testid="stFormSubmitButton"] > button {
   width: 100% !important;
 }
+
 div[class*="st-key-auth_glass"] [data-testid="stFormSubmitButton"] > button {
   min-height: 50px !important;
   border: 0 !important;
@@ -260,19 +266,19 @@ div[class*="st-key-auth_glass"] [data-testid="stFormSubmitButton"] > button {
   background: linear-gradient(135deg, #5ee08a, #2fa24a) !important;
   transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease !important;
 }
+
 div[class*="st-key-auth_glass"] [data-testid="stFormSubmitButton"] > button p,
 div[class*="st-key-auth_glass"] [data-testid="stFormSubmitButton"] > button span {
   font-weight: 700 !important;
   color: #04210f !important;
 }
+
 div[class*="st-key-auth_glass"] [data-testid="stFormSubmitButton"] > button:hover {
   transform: translateY(-2px) !important;
   box-shadow: 0 10px 26px rgba(61, 220, 107, 0.36) !important;
 }
-div[class*="st-key-auth_glass"] [data-testid="stFormSubmitButton"] > button:active {
-  transform: scale(0.98) !important;
-}
 
+/* Fundo branco e texto escuro garantidos no Certificado */
 div[class*="st-key-auth_glass"] .sgea-certificate {
   background: #ffffff !important;
   border: 2px solid #2F9E41 !important;
@@ -281,11 +287,13 @@ div[class*="st-key-auth_glass"] .sgea-certificate {
   text-align: center !important;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28) !important;
 }
+
 div[class*="st-key-auth_glass"] .sgea-certificate h2,
 div[class*="st-key-auth_glass"] .sgea-certificate p,
 div[class*="st-key-auth_glass"] .sgea-certificate strong {
   color: #1E242B !important;
 }
+
 div[class*="st-key-auth_glass"] .sgea-cert-code {
   display: inline-block !important;
   margin-top: 0.85rem !important;
@@ -298,11 +306,9 @@ div[class*="st-key-auth_glass"] .sgea-cert-code {
   font-weight: 700 !important;
   letter-spacing: 0.09em !important;
 }
-</style>
-"""
+</style>"""
 
-HERO_HTML = """
-<div class="hero-bg">
+HERO_HTML = """<div class="hero-bg notranslate" translate="no">
   <div class="poster p-desktop" style="background-image:url(/app/static/hero_desktop_poster.jpg)"></div>
   <div class="poster p-mobile"  style="background-image:url(/app/static/hero_mobile_poster.jpg)"></div>
   <video class="v-desktop" autoplay muted loop playsinline preload="auto"
@@ -314,47 +320,15 @@ HERO_HTML = """
     <source src="/app/static/hero_mobile.mp4" type="video/mp4">
   </video>
 </div>
-<div class="hero-shade"></div>
-"""
-
-HERO_HTML_JS = """
-<div class="hero-bg">
-  <div class="poster p-desktop" style="background-image:url(/app/static/hero_desktop_poster.jpg)"></div>
-  <div class="poster p-mobile"  style="background-image:url(/app/static/hero_mobile_poster.jpg)"></div>
-  <video id="hero-video" autoplay muted loop playsinline></video>
-</div>
-<div class="hero-shade"></div>
-<script>
-(function () {
-  var v = document.getElementById('hero-video');
-  if (!v) return;
-  var mq = window.matchMedia('(max-width: 768px), (orientation: portrait) and (max-width: 1024px)');
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function pick() {
-    var k = mq.matches ? 'mobile' : 'desktop';
-    if (v.dataset.k === k) return;
-    v.dataset.k = k;
-    v.poster = '/app/static/hero_' + k + '_poster.jpg';
-    if (reduce) return;
-    v.src = '/app/static/hero_' + k + '.mp4';
-    v.play().catch(function () {});
-  }
-  pick();
-  mq.addEventListener('change', pick);
-})();
-</script>
-"""
+<div class="hero-shade"></div>"""
 
 
 def _render_video_background() -> None:
     if (STATIC_DIR / "hero_desktop.mp4").exists():
-        try:
-            st.html(HERO_HTML_JS, unsafe_allow_javascript=True)
-        except TypeError:
-            st.markdown(HERO_HTML, unsafe_allow_html=True)
+        st.markdown(HERO_HTML, unsafe_allow_html=True)
     else:
         st.markdown(
-            '<div class="hero-bg"></div><div class="hero-shade"></div>',
+            '<div class="hero-bg notranslate" translate="no"></div><div class="hero-shade"></div>',
             unsafe_allow_html=True,
         )
 
@@ -451,7 +425,13 @@ def render_auth_view(
             if verify_sub and code.strip():
                 cert = dash_vm.verify_certificate(code)
                 if cert:
-                    st.markdown('<div style="text-align:center;margin:0.4rem 0 0.7rem;"><span style="display:inline-flex;align-items:center;gap:6px;padding:0.32rem 0.9rem;border-radius:999px;background:rgba(94,224,138,0.18);color:#5ee08a;font-size:0.82rem;font-weight:700;border:1px solid rgba(94,224,138,0.35);">✅ Certificado Autêntico e Válido</span></div>', unsafe_allow_html=True)
+                    st.markdown(
+                        '<div style="text-align:center;margin:0.4rem 0 0.7rem;">'
+                        '<span style="display:inline-flex;align-items:center;gap:6px;padding:0.32rem 0.9rem;border-radius:999px;background:rgba(94,224,138,0.18);color:#5ee08a;font-size:0.82rem;font-weight:700;border:1px solid rgba(94,224,138,0.35);">'
+                        '✅ Certificado Autêntico e Válido'
+                        '</span></div>',
+                        unsafe_allow_html=True,
+                    )
                     render_certificate_card(cert)
                 elif err := dash_vm.pop_error():
                     st.error(err, icon=":material/error:")
