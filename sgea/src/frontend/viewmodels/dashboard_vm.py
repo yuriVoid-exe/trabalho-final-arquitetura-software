@@ -140,3 +140,12 @@ class DashboardViewModel:
         except ApiError as exc:
             st.session_state.dash_error = exc.detail
             return False
+
+    def delete_user(self, user_id: str) -> bool:
+        try:
+            self.api.delete_user(self.auth_vm.token, user_id)
+            st.session_state.dash_toast = "Usuário excluído com sucesso!"
+            return True
+        except ApiError as exc:
+            st.session_state.dash_error = exc.detail
+            return False

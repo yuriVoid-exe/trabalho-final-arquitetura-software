@@ -882,3 +882,67 @@ code {
 .sgea-certificate strong {
   color: #1E242B !important;
 }
+
+
+/* ── Sidebar Branca Institucional (#FFFFFF com proteção da marca IF) ── */
+[data-testid="stSidebar"] {
+  background: #FFFFFF !important;
+  backdrop-filter: none !important;
+  border-right: 1px solid #E2E8F0 !important;
+}
+
+[data-testid="stSidebar"] *,
+[data-testid="stSidebar"] .sb-brand,
+[data-testid="stSidebar"] .sb-name {
+  color: #1E242B !important;
+}
+
+[data-testid="stSidebar"] .sb-logo {
+  background: #FFFFFF;
+  padding: 6px 4px 10px;
+  border-bottom: 1px solid #E2E8F0;
+  margin-bottom: 1rem;
+  display: block;
+}
+
+[data-testid="stSidebar"] .sb-logo img {
+  height: 44px;
+  width: auto;
+}
+
+[data-testid="stSidebar"] .sb-mail {
+  color: #2F9E41 !important;
+  font-weight: 600;
+}
+
+[data-testid="stSidebar"] .pill-mono {
+  color: #1E7E34 !important;
+  background: rgba(47, 158, 65, 0.12) !important;
+  border: 1px solid rgba(47, 158, 65, 0.30) !important;
+}
+
+[data-testid="stSidebar"] .sb-note {
+  color: #64748B !important;
+  border-top: 1px solid #E2E8F0 !important;
+}
+
+[data-testid="stSidebar"] .stButton > button {
+  background: #F8FAFC !important;
+  color: #1E242B !important;
+  border: 1px solid #CBD5E1 !important;
+}
+
+[data-testid="stSidebar"] .stButton > button p,
+[data-testid="stSidebar"] .stButton > button span {
+  color: #1E242B !important;
+}
+
+[data-testid="stSidebar"] .stButton > button:hover {
+  background: #FEE2E2 !important;
+  border-color: #CD191E !important;
+}
+
+[data-testid="stSidebar"] .stButton > button:hover p,
+[data-testid="stSidebar"] .stButton > button:hover span {
+  color: #CD191E !important;
+}

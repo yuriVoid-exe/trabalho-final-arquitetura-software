@@ -19,7 +19,8 @@ html, body, [class*="css"], .stApp {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
 }
 
-#MainMenu, footer, [data-testid="stToolbar"], [data-testid="stDecoration"] {
+#MainMenu, footer, [data-testid="stToolbar"], [data-testid="stDecoration"],
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {
   display: none !important;
 }
 .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {

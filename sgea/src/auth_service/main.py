@@ -281,3 +281,32 @@ async def update_user_status(
     await db.commit()
     await db.refresh(user)
     return user
+
+@app.delete(
+    "/users/{user_id}",
+    status_code=status.HTTP_200_OK,
+    tags=["Gestão de Usuários (Admin)"],
+    summary="Excluir usuário (apenas Administrador)",
+)
+async def delete_user(
+    user_id: str,
+    current_admin: User = Depends(require_roles(UserRole.ADMIN)),
+    db: AsyncSession = Depends(get_db),
+):
+    if user_id == current_admin.id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="O administrador não pode excluir a própria conta.",
+        )
+
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalar_one_or_none()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Usuário não encontrado.",
+        )
+
+    await db.delete(user)
+    await db.commit()
+    return {"detail": "Usuário excluído com sucesso."}

@@ -228,6 +228,20 @@ async def test_admin_user_management_lifecycle(client: httpx.AsyncClient):
     )
     assert self_disable.status_code == 400
 
+    # Admin não pode excluir a própria conta -> 400
+    self_delete = await client.delete(f"/users/{admin_id}", headers=headers)
+    assert self_delete.status_code == 400
+
+    # Excluir usuário inexistente -> 404
+    missing_delete = await client.delete("/users/nao-existe", headers=headers)
+    assert missing_delete.status_code == 404
+
+    # Excluir usuário criado -> 200 e bloqueia login
+    del_resp = await client.delete(f"/users/{org_id}", headers=headers)
+    assert del_resp.status_code == 200
+    assert (await client.get(f"/users/{org_id}", headers=headers)).status_code == 404
+
+
 
 # ==============================================================================
 # TESTES gRPC (AuthService)

@@ -16,6 +16,27 @@ ROLE_LABELS_PT = {
 }
 
 
+@st.dialog("🗑️ Confirmar Exclusão de Usuário", width="small")
+def _confirm_delete_user_dialog(
+    user_id: str, user_name: str, user_email: str, dash_vm: DashboardViewModel
+) -> None:
+    st.warning(
+        f"Deseja excluir permanentemente a conta de **{user_name}** (`{user_email}`)?",
+        icon=":material/warning:",
+    )
+    c1, c2 = st.columns(2)
+    if c1.button("Cancelar", width="stretch"):
+        st.rerun()
+    if c2.button(
+        "Confirmar Exclusão",
+        type="primary",
+        icon=":material/delete_forever:",
+        width="stretch",
+    ):
+        dash_vm.delete_user(user_id)
+        st.rerun()
+
+
 def render_admin_view(
     events_vm: EventsViewModel, dash_vm: DashboardViewModel
 ) -> None:
@@ -176,9 +197,11 @@ def render_admin_view(
         if u_role_filter != "ALL":
             users = [u for u in users if u.role == u_role_filter]
 
+        current_admin_id = dash_vm.auth_vm.current_user.id if dash_vm.auth_vm.current_user else ""
+
         for u in users:
             with st.container(key=f"reg_card_{u.id}"):
-                c1, c2, c3 = st.columns([2.4, 1.25, 1], vertical_alignment="center")
+                c1, c2, c3, c4 = st.columns([2.2, 1.15, 0.9, 0.9], vertical_alignment="center")
                 c1.markdown(f"**{u.name}** · `{u.email}`")
                 c1.caption(f"Status: {'🟢 Ativo' if u.is_active else '🔴 Inativo'}")
                 new_role = c2.selectbox(
@@ -196,3 +219,10 @@ def render_admin_view(
                 if c3.button(toggle_label, key=f"toggle_u_{u.id}", width="stretch"):
                     if dash_vm.update_user_status(u.id, not u.is_active):
                         st.rerun()
+                if c4.button(
+                    "🗑️ Excluir",
+                    key=f"del_u_{u.id}",
+                    disabled=(u.id == current_admin_id),
+                    width="stretch",
+                ):
+                    _confirm_delete_user_dialog(u.id, u.name, u.email, dash_vm)

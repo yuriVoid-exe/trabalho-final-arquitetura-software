@@ -127,6 +127,14 @@ class SgeaApiClient:
         )
         return UserDTO.model_validate(data)
 
+
+    def delete_user(self, token: str, user_id: str) -> dict:
+        return self._request(
+            "DELETE",
+            f"{self.auth_base_url}/users/{user_id}",
+            token=token,
+        )
+
     # --- Orquestrador (:8000) ---
     def list_events(
         self,
