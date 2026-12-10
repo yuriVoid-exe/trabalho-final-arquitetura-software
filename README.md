@@ -41,7 +41,10 @@ flowchart TB
     Auth --- DB1[("auth.db")]
     Notif --- DB2[("notifications.db")]
     Events --- DB3[("events.db")]
-    Regs --- DB4[("registrations.db")]Topologia dos 6 Serviços (Docker Compose)
+    Regs --- DB4[("registrations.db")]
+```
+
+### Topologia dos 6 Serviços (Docker Compose)
 Container	Papel Arquitetural	Portas	Persistência Isolada
 sgea-auth-service	Serviço Corporativo SOA (JWT, RBAC e Usuários)	REST :8001 / gRPC :50051	auth.db (auth_data)
 sgea-notification-service	Serviço Corporativo SOA (Notificações e Logs)	REST :8004 / gRPC :50054	notifications.db (notifications_data)
