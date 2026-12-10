@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timezone
 from enum import Enum
 
-from sqlalchemy import Boolean, DateTime, Enum as SAEnum, String
+from sqlalchemy import Boolean, DateTime, Enum as SAEnum, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from sgea.src.registrations_service.database import Base
@@ -24,6 +24,14 @@ class Registration(Base):
     user_name: Mapped[str] = mapped_column(String(120), nullable=False)
     user_email: Mapped[str] = mapped_column(String(255), nullable=False)
     event_title: Mapped[str] = mapped_column(String(160), nullable=False)
+
+    workload_hours: Mapped[int] = mapped_column(Integer, default=4, nullable=False)
+    issues_certificate: Mapped[bool] = mapped_column(
+        Boolean, default=True, nullable=False
+    )
+    is_external: Mapped[bool] = mapped_column(
+        Boolean, default=False, nullable=False
+    )
 
     status: Mapped[RegistrationStatus] = mapped_column(
         SAEnum(RegistrationStatus),

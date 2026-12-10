@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timezone
 from enum import Enum
 
-from sqlalchemy import DateTime, Enum as SAEnum, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, Enum as SAEnum, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from sgea.src.events_service.database import Base
@@ -13,6 +13,7 @@ class EventType(str, Enum):
     LECTURE = "LECTURE"
     MINICOURSE = "MINICOURSE"
     WORKSHOP = "WORKSHOP"
+    SPORTS = "SPORTS"
 
 
 class EventStatus(str, Enum):
@@ -45,6 +46,13 @@ class Event(Base):
     organizer_id: Mapped[str] = mapped_column(String(36), index=True, nullable=False)
     status: Mapped[EventStatus] = mapped_column(
         SAEnum(EventStatus), default=EventStatus.PENDING, nullable=False
+    )
+    workload_hours: Mapped[int] = mapped_column(Integer, default=4, nullable=False)
+    issues_certificate: Mapped[bool] = mapped_column(
+        Boolean, default=True, nullable=False
+    )
+    auto_reopen_seat: Mapped[bool] = mapped_column(
+        Boolean, default=True, nullable=False
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

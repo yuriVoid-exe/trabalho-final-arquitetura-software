@@ -58,6 +58,9 @@ class EventsViewModel:
         start_time: str,
         end_time: str,
         capacity: int,
+        workload_hours: int = 4,
+        issues_certificate: bool = True,
+        auto_reopen_seat: bool = True,
     ) -> bool:
         try:
             ev = self.api.create_event(
@@ -69,6 +72,9 @@ class EventsViewModel:
                 start_time=start_time,
                 end_time=end_time,
                 capacity=capacity,
+                workload_hours=workload_hours,
+                issues_certificate=issues_certificate,
+                auto_reopen_seat=auto_reopen_seat,
             )
             st.session_state.events_toast = (
                 f"Evento '{ev.title}' submetido para aprovação!"
@@ -88,6 +94,9 @@ class EventsViewModel:
         start_time: str,
         end_time: str,
         capacity: int,
+        workload_hours: int = 4,
+        issues_certificate: bool = True,
+        auto_reopen_seat: bool = True,
     ) -> bool:
         try:
             ev = self.api.update_event(
@@ -100,6 +109,9 @@ class EventsViewModel:
                 start_time=start_time,
                 end_time=end_time,
                 capacity=capacity,
+                workload_hours=workload_hours,
+                issues_certificate=issues_certificate,
+                auto_reopen_seat=auto_reopen_seat,
             )
             st.session_state.events_toast = f"Evento '{ev.title}' atualizado!"
             return True
@@ -117,9 +129,11 @@ class EventsViewModel:
             st.session_state.events_error = exc.detail
             return False
 
-    def enroll(self, event_id: str) -> bool:
+    def enroll(self, event_id: str, is_external: bool = False) -> bool:
         try:
-            res = self.api.register_in_event(self.auth_vm.token, event_id)
+            res = self.api.register_in_event(
+                self.auth_vm.token, event_id, is_external=is_external
+            )
             st.session_state.last_enrollment = res
             st.session_state.events_toast = (
                 f"Inscrição confirmada em '{res.registration.event_title}'!"

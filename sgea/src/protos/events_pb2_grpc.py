@@ -80,8 +80,7 @@ class EventsServiceServicer:
     """Missing associated documentation comment in .proto file."""
 
     def CreateEvent(self, request, context):
-        """Criação e edição (Organizador / Admin)
-        """
+        """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
@@ -93,15 +92,13 @@ class EventsServiceServicer:
         raise NotImplementedError('Method not implemented!')
 
     def ReviewEvent(self, request, context):
-        """Aprovação ou rejeição (Admin)
-        """
+        """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
     def GetEvent(self, request, context):
-        """Consultas
-        """
+        """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
@@ -113,8 +110,7 @@ class EventsServiceServicer:
         raise NotImplementedError('Method not implemented!')
 
     def ReserveSeat(self, request, context):
-        """Controle transacional de vagas (usado pelo Orquestrador no fluxo de inscrição)
-        """
+        """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
@@ -126,8 +122,7 @@ class EventsServiceServicer:
         raise NotImplementedError('Method not implemented!')
 
     def GetEventsSummary(self, request, context):
-        """Dados agregados para relatórios gerais (Admin)
-        """
+        """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')

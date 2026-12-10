@@ -8,6 +8,7 @@ class EventTypeEnum(str, Enum):
     LECTURE = "LECTURE"
     MINICOURSE = "MINICOURSE"
     WORKSHOP = "WORKSHOP"
+    SPORTS = "SPORTS"
 
 
 class EventStatusEnum(str, Enum):
@@ -25,6 +26,9 @@ class EventCreateRequest(BaseModel):
     start_time: str = Field(..., examples=["2026-12-10T14:00:00Z"])
     end_time: str = Field(..., examples=["2026-12-10T18:00:00Z"])
     capacity: int = Field(..., gt=0, examples=[100])
+    workload_hours: int = Field(default=4, ge=0, examples=[4])
+    issues_certificate: bool = Field(default=True)
+    auto_reopen_seat: bool = Field(default=True)
 
 
 class EventUpdateRequest(EventCreateRequest):
@@ -49,10 +53,14 @@ class EventOut(BaseModel):
     organizer_id: str
     status: EventStatusEnum
     created_at: str
+    workload_hours: int
+    issues_certificate: bool
+    auto_reopen_seat: bool
 
 
 class RegistrationCreateRequest(BaseModel):
     event_id: str = Field(..., min_length=1)
+    is_external: bool = Field(default=False)
 
 
 class RegistrationOut(BaseModel):
@@ -65,6 +73,22 @@ class RegistrationOut(BaseModel):
     status: str
     attendance_recorded: bool
     certificate_code: str
+    created_at: str
+    workload_hours: int
+    issues_certificate: bool
+    is_external: bool
+
+
+class EventRegistrantOut(BaseModel):
+    """Projeção LGPD (RNF-01): expõe apenas o nome do inscrito, sem e-mail pessoal."""
+
+    registration_id: str
+    event_id: str
+    user_id: str
+    user_name: str
+    event_title: str
+    status: str
+    attendance_recorded: bool
     created_at: str
 
 
@@ -86,6 +110,7 @@ class CertificateOut(BaseModel):
     user_name: str
     certificate_code: str
     issued_at: str
+    workload_hours: int
 
 
 class NotificationOut(BaseModel):
@@ -112,3 +137,4 @@ class SummaryReportOut(BaseModel):
     cancelled_registrations: int
     total_attendances: int
     certificates_issued: int
+    external_participants: int

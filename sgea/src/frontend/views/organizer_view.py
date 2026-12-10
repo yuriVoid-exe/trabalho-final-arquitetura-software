@@ -34,7 +34,15 @@ def _edit_event_dialog(ev: EventDTO, events_vm: EventsViewModel) -> None:
         c3, c4 = st.columns(2)
         d_end = c3.date_input("Data fim", value=end_dt.date())
         t_end = c4.time_input("Hora fim", value=end_dt.time())
-        capacity = st.number_input("Capacidade", min_value=1, value=ev.capacity)
+        c5, c6 = st.columns(2)
+        capacity = c5.number_input("Capacidade", min_value=1, value=ev.capacity)
+        workload_hours = c6.number_input(
+            "Carga horária (h)", min_value=0, value=ev.workload_hours
+        )
+        issues_cert = st.checkbox("Emite certificado", value=ev.issues_certificate)
+        auto_reopen = st.checkbox(
+            "Reabrir vaga automaticamente ao cancelar", value=ev.auto_reopen_seat
+        )
 
         if st.form_submit_button("Salvar alterações", type="primary", width="stretch"):
             iso_start = datetime.combine(d_start, t_start, tzinfo=timezone.utc).isoformat()
@@ -48,6 +56,9 @@ def _edit_event_dialog(ev: EventDTO, events_vm: EventsViewModel) -> None:
                 iso_start,
                 iso_end,
                 int(capacity),
+                workload_hours=int(workload_hours),
+                issues_certificate=issues_cert,
+                auto_reopen_seat=auto_reopen,
             ):
                 st.rerun()
 
@@ -79,11 +90,12 @@ def _attendance_fragment(events_vm: EventsViewModel, dash_vm: DashboardViewModel
         st.info("Nenhum inscrito confirmado neste evento.")
         return
 
+    st.caption("🔒 Conformidade LGPD (IFNMG): exibição restrita apenas ao nome do participante.")
     for idx, reg in enumerate(regs):
         with st.container(key=f"reg_card_{idx % 6}"):
-            c1, c2 = st.columns([3, 1.2])
+            c1, c2 = st.columns([3, 1.3])
             with c1:
-                st.markdown(f"**{reg.user_name}** (`{reg.user_email}`)")
+                st.markdown(f"**{reg.user_name}**")
                 st.caption(f"Inscrito em {format_iso_dt(reg.created_at)}")
             with c2:
                 btn_label = "Presença OK" if reg.attendance_recorded else "Registrar Presença"
@@ -150,7 +162,14 @@ def render_organizer_view(
             c3, c4 = st.columns(2)
             d_end = c3.date_input("Data de término", value=date.today())
             t_end = c4.time_input("Hora de término", value=time(18, 0))
-            capacity = st.number_input("Capacidade de vagas", min_value=1, value=50)
+            c5, c6 = st.columns(2)
+            capacity = c5.number_input("Capacidade de vagas", min_value=1, value=50)
+            workload_hours = c6.number_input("Carga horária (horas)", min_value=0, value=4)
+            issues_cert = st.checkbox("Evento gera certificado", value=True)
+            auto_reopen = st.checkbox(
+                "Reabrir vaga automaticamente em cancelamentos (desmarque para remanejamento manual)",
+                value=True,
+            )
 
             if st.form_submit_button(
                 "Submeter Evento",
@@ -161,7 +180,16 @@ def render_organizer_view(
                 iso_start = datetime.combine(d_start, t_start, tzinfo=timezone.utc).isoformat()
                 iso_end = datetime.combine(d_end, t_end, tzinfo=timezone.utc).isoformat()
                 if events_vm.create_event(
-                    title, description, ev_type, location, iso_start, iso_end, int(capacity)
+                    title,
+                    description,
+                    ev_type,
+                    location,
+                    iso_start,
+                    iso_end,
+                    int(capacity),
+                    workload_hours=int(workload_hours),
+                    issues_certificate=issues_cert,
+                    auto_reopen_seat=auto_reopen,
                 ):
                     st.rerun()
 

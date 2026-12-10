@@ -12,29 +12,9 @@ from sgea.src.frontend.viewmodels.dashboard_vm import DashboardViewModel
 from sgea.src.frontend.viewmodels.events_vm import EventsViewModel
 from sgea.src.frontend.views.admin_view import render_admin_view
 from sgea.src.frontend.views.auth_view import render_auth_view
-from sgea.src.frontend.views.components import (
-    inject_motion_css,
-    render_brand,
-    render_hero,
-    render_user_chip,
-)
+from sgea.src.frontend.views.components import inject_motion_css, render_hero
 from sgea.src.frontend.views.organizer_view import render_organizer_view
 from sgea.src.frontend.views.participant_view import render_participant_view
-
-ROLE_COPY = {
-    "PARTICIPANT": (
-        "Descubra, inscreva-se, conquiste.",
-        ["Catálogo ao vivo", "Certificados", "Notificações"],
-    ),
-    "ORGANIZER": (
-        "Crie eventos e conduza a presença.",
-        ["Meus eventos", "Inscritos", "Presença"],
-    ),
-    "ADMIN": (
-        "Visão geral da constelação.",
-        ["Relatórios", "Aprovações", "Usuários"],
-    ),
-}
 
 
 def main() -> None:
@@ -46,7 +26,7 @@ def main() -> None:
     dash_vm = DashboardViewModel(api, auth_vm)
 
     if not auth_vm.is_authenticated:
-        render_auth_view(auth_vm)
+        render_auth_view(auth_vm, dash_vm)
         return
 
     user = auth_vm.current_user
@@ -56,20 +36,19 @@ def main() -> None:
         st.toast(toast, icon=":material/waving_hand:")
 
     with st.sidebar:
-        render_brand()
-        st.divider()
-        render_user_chip(user.name, user.email, user.role)
+        st.markdown("### 🎓 SGEA")
+        st.markdown(f"**{user.name}**")
+        st.caption(f"{user.email}")
+        st.markdown(f"Perfil RBAC: `{user.role}`")
         st.divider()
         if st.button("Sair", icon=":material/logout:", width="stretch"):
             auth_vm.logout()
             st.rerun()
 
-    subtitle, chips = ROLE_COPY.get(user.role, ("", []))
     render_hero(
-        title=f"Olá, {user.name.split()[0]}",
-        subtitle=subtitle,
+        title=f"Painel {user.role.title()}",
+        subtitle="Interface MVVM conectada ao Orquestrador (:8000) e Auth SOA (:8001).",
         badge=f"RBAC • {user.role}",
-        chips=chips,
     )
 
     if user.role == "PARTICIPANT":

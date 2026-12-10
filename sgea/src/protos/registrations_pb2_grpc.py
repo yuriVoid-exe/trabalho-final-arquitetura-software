@@ -69,6 +69,11 @@ class RegistrationsServiceStub:
                 request_serializer=sgea_dot_src_dot_protos_dot_registrations__pb2.IssueCertificateRequest.SerializeToString,
                 response_deserializer=sgea_dot_src_dot_protos_dot_registrations__pb2.CertificateResponse.FromString,
                 _registered_method=True)
+        self.VerifyCertificate = channel.unary_unary(
+                '/sgea.registrations.RegistrationsService/VerifyCertificate',
+                request_serializer=sgea_dot_src_dot_protos_dot_registrations__pb2.VerifyCertificateRequest.SerializeToString,
+                response_deserializer=sgea_dot_src_dot_protos_dot_registrations__pb2.CertificateResponse.FromString,
+                _registered_method=True)
         self.GetRegistrationsSummary = channel.unary_unary(
                 '/sgea.registrations.RegistrationsService/GetRegistrationsSummary',
                 request_serializer=sgea_dot_src_dot_protos_dot_registrations__pb2.GetRegistrationsSummaryRequest.SerializeToString,
@@ -80,8 +85,7 @@ class RegistrationsServiceServicer:
     """Missing associated documentation comment in .proto file."""
 
     def CreateRegistration(self, request, context):
-        """Inscrição e cancelamento (Participante)
-        """
+        """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
@@ -93,8 +97,7 @@ class RegistrationsServiceServicer:
         raise NotImplementedError('Method not implemented!')
 
     def GetRegistration(self, request, context):
-        """Consultas
-        """
+        """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
@@ -112,8 +115,7 @@ class RegistrationsServiceServicer:
         raise NotImplementedError('Method not implemented!')
 
     def RecordAttendance(self, request, context):
-        """Presença (Organizador) e Certificado (Participante)
-        """
+        """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
@@ -124,9 +126,14 @@ class RegistrationsServiceServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def VerifyCertificate(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def GetRegistrationsSummary(self, request, context):
-        """Dados agregados para relatórios gerais (Admin)
-        """
+        """Missing associated documentation comment in .proto file."""
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
@@ -167,6 +174,11 @@ def add_RegistrationsServiceServicer_to_server(servicer, server):
             'IssueCertificate': grpc.unary_unary_rpc_method_handler(
                     servicer.IssueCertificate,
                     request_deserializer=sgea_dot_src_dot_protos_dot_registrations__pb2.IssueCertificateRequest.FromString,
+                    response_serializer=sgea_dot_src_dot_protos_dot_registrations__pb2.CertificateResponse.SerializeToString,
+            ),
+            'VerifyCertificate': grpc.unary_unary_rpc_method_handler(
+                    servicer.VerifyCertificate,
+                    request_deserializer=sgea_dot_src_dot_protos_dot_registrations__pb2.VerifyCertificateRequest.FromString,
                     response_serializer=sgea_dot_src_dot_protos_dot_registrations__pb2.CertificateResponse.SerializeToString,
             ),
             'GetRegistrationsSummary': grpc.unary_unary_rpc_method_handler(
@@ -363,6 +375,33 @@ class RegistrationsService:
             target,
             '/sgea.registrations.RegistrationsService/IssueCertificate',
             sgea_dot_src_dot_protos_dot_registrations__pb2.IssueCertificateRequest.SerializeToString,
+            sgea_dot_src_dot_protos_dot_registrations__pb2.CertificateResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def VerifyCertificate(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/sgea.registrations.RegistrationsService/VerifyCertificate',
+            sgea_dot_src_dot_protos_dot_registrations__pb2.VerifyCertificateRequest.SerializeToString,
             sgea_dot_src_dot_protos_dot_registrations__pb2.CertificateResponse.FromString,
             options,
             channel_credentials,

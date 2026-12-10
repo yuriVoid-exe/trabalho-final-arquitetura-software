@@ -24,37 +24,37 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1csgea/src/protos/events.proto\x12\x0bsgea.events\"\xc4\x01\n\x12\x43reateEventRequest\x12\r\n\x05title\x18\x01 \x01(\t\x12\x13\n\x0b\x64\x65scription\x18\x02 \x01(\t\x12*\n\nevent_type\x18\x03 \x01(\x0e\x32\x16.sgea.events.EventType\x12\x10\n\x08location\x18\x04 \x01(\t\x12\x12\n\nstart_time\x18\x05 \x01(\t\x12\x10\n\x08\x65nd_time\x18\x06 \x01(\t\x12\x10\n\x08\x63\x61pacity\x18\x07 \x01(\x05\x12\x14\n\x0corganizer_id\x18\x08 \x01(\t\"\xf2\x01\n\x12UpdateEventRequest\x12\x10\n\x08\x65vent_id\x18\x01 \x01(\t\x12\x14\n\x0crequester_id\x18\x02 \x01(\t\x12\x1a\n\x12requester_is_admin\x18\x03 \x01(\x08\x12\r\n\x05title\x18\x04 \x01(\t\x12\x13\n\x0b\x64\x65scription\x18\x05 \x01(\t\x12*\n\nevent_type\x18\x06 \x01(\x0e\x32\x16.sgea.events.EventType\x12\x10\n\x08location\x18\x07 \x01(\t\x12\x12\n\nstart_time\x18\x08 \x01(\t\x12\x10\n\x08\x65nd_time\x18\t \x01(\t\x12\x10\n\x08\x63\x61pacity\x18\n \x01(\x05\"7\n\x12ReviewEventRequest\x12\x10\n\x08\x65vent_id\x18\x01 \x01(\t\x12\x0f\n\x07\x61pprove\x18\x02 \x01(\x08\"#\n\x0fGetEventRequest\x12\x10\n\x08\x65vent_id\x18\x01 \x01(\t\"\x8d\x01\n\x11ListEventsRequest\x12/\n\rstatus_filter\x18\x01 \x01(\x0e\x32\x18.sgea.events.EventStatus\x12\x31\n\x11\x65vent_type_filter\x18\x02 \x01(\x0e\x32\x16.sgea.events.EventType\x12\x14\n\x0corganizer_id\x18\x03 \x01(\t\"(\n\x14SeatOperationRequest\x12\x10\n\x08\x65vent_id\x18\x01 \x01(\t\"\xc0\x02\n\rEventResponse\x12\x10\n\x08\x65vent_id\x18\x01 \x01(\t\x12\r\n\x05title\x18\x02 \x01(\t\x12\x13\n\x0b\x64\x65scription\x18\x03 \x01(\t\x12*\n\nevent_type\x18\x04 \x01(\x0e\x32\x16.sgea.events.EventType\x12\x10\n\x08location\x18\x05 \x01(\t\x12\x12\n\nstart_time\x18\x06 \x01(\t\x12\x10\n\x08\x65nd_time\x18\x07 \x01(\t\x12\x10\n\x08\x63\x61pacity\x18\x08 \x01(\x05\x12\x16\n\x0eoccupied_seats\x18\t \x01(\x05\x12\x17\n\x0f\x61vailable_seats\x18\n \x01(\x05\x12\x14\n\x0corganizer_id\x18\x0b \x01(\t\x12(\n\x06status\x18\x0c \x01(\x0e\x32\x18.sgea.events.EventStatus\x12\x12\n\ncreated_at\x18\r \x01(\t\"@\n\x12ListEventsResponse\x12*\n\x06\x65vents\x18\x01 \x03(\x0b\x32\x1a.sgea.events.EventResponse\"\x19\n\x17GetEventsSummaryRequest\"\xad\x01\n\x15\x45ventsSummaryResponse\x12\x14\n\x0ctotal_events\x18\x01 \x01(\x05\x12\x16\n\x0epending_events\x18\x02 \x01(\x05\x12\x17\n\x0f\x61pproved_events\x18\x03 \x01(\x05\x12\x17\n\x0frejected_events\x18\x04 \x01(\x05\x12\x16\n\x0etotal_capacity\x18\x05 \x01(\x05\x12\x1c\n\x14total_occupied_seats\x18\x06 \x01(\x05*e\n\tEventType\x12\x1a\n\x16\x45VENT_TYPE_UNSPECIFIED\x10\x00\x12\x11\n\rACADEMIC_WEEK\x10\x01\x12\x0b\n\x07LECTURE\x10\x02\x12\x0e\n\nMINICOURSE\x10\x03\x12\x0c\n\x08WORKSHOP\x10\x04*c\n\x0b\x45ventStatus\x12\x1c\n\x18\x45VENT_STATUS_UNSPECIFIED\x10\x00\x12\x0b\n\x07PENDING\x10\x01\x12\x0c\n\x08\x41PPROVED\x10\x02\x12\x0c\n\x08REJECTED\x10\x03\x12\r\n\tCANCELLED\x10\x04\x32\x82\x05\n\rEventsService\x12J\n\x0b\x43reateEvent\x12\x1f.sgea.events.CreateEventRequest\x1a\x1a.sgea.events.EventResponse\x12J\n\x0bUpdateEvent\x12\x1f.sgea.events.UpdateEventRequest\x1a\x1a.sgea.events.EventResponse\x12J\n\x0bReviewEvent\x12\x1f.sgea.events.ReviewEventRequest\x1a\x1a.sgea.events.EventResponse\x12\x44\n\x08GetEvent\x12\x1c.sgea.events.GetEventRequest\x1a\x1a.sgea.events.EventResponse\x12M\n\nListEvents\x12\x1e.sgea.events.ListEventsRequest\x1a\x1f.sgea.events.ListEventsResponse\x12L\n\x0bReserveSeat\x12!.sgea.events.SeatOperationRequest\x1a\x1a.sgea.events.EventResponse\x12L\n\x0bReleaseSeat\x12!.sgea.events.SeatOperationRequest\x1a\x1a.sgea.events.EventResponse\x12\\\n\x10GetEventsSummary\x12$.sgea.events.GetEventsSummaryRequest\x1a\".sgea.events.EventsSummaryResponseb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1csgea/src/protos/events.proto\x12\x0bsgea.events\"\xe0\x02\n\x12\x43reateEventRequest\x12\r\n\x05title\x18\x01 \x01(\t\x12\x13\n\x0b\x64\x65scription\x18\x02 \x01(\t\x12*\n\nevent_type\x18\x03 \x01(\x0e\x32\x16.sgea.events.EventType\x12\x10\n\x08location\x18\x04 \x01(\t\x12\x12\n\nstart_time\x18\x05 \x01(\t\x12\x10\n\x08\x65nd_time\x18\x06 \x01(\t\x12\x10\n\x08\x63\x61pacity\x18\x07 \x01(\x05\x12\x14\n\x0corganizer_id\x18\x08 \x01(\t\x12\x1b\n\x0eworkload_hours\x18\t \x01(\x05H\x00\x88\x01\x01\x12\x1f\n\x12issues_certificate\x18\n \x01(\x08H\x01\x88\x01\x01\x12\x1d\n\x10\x61uto_reopen_seat\x18\x0b \x01(\x08H\x02\x88\x01\x01\x42\x11\n\x0f_workload_hoursB\x15\n\x13_issues_certificateB\x13\n\x11_auto_reopen_seat\"\x8e\x03\n\x12UpdateEventRequest\x12\x10\n\x08\x65vent_id\x18\x01 \x01(\t\x12\x14\n\x0crequester_id\x18\x02 \x01(\t\x12\x1a\n\x12requester_is_admin\x18\x03 \x01(\x08\x12\r\n\x05title\x18\x04 \x01(\t\x12\x13\n\x0b\x64\x65scription\x18\x05 \x01(\t\x12*\n\nevent_type\x18\x06 \x01(\x0e\x32\x16.sgea.events.EventType\x12\x10\n\x08location\x18\x07 \x01(\t\x12\x12\n\nstart_time\x18\x08 \x01(\t\x12\x10\n\x08\x65nd_time\x18\t \x01(\t\x12\x10\n\x08\x63\x61pacity\x18\n \x01(\x05\x12\x1b\n\x0eworkload_hours\x18\x0b \x01(\x05H\x00\x88\x01\x01\x12\x1f\n\x12issues_certificate\x18\x0c \x01(\x08H\x01\x88\x01\x01\x12\x1d\n\x10\x61uto_reopen_seat\x18\r \x01(\x08H\x02\x88\x01\x01\x42\x11\n\x0f_workload_hoursB\x15\n\x13_issues_certificateB\x13\n\x11_auto_reopen_seat\"7\n\x12ReviewEventRequest\x12\x10\n\x08\x65vent_id\x18\x01 \x01(\t\x12\x0f\n\x07\x61pprove\x18\x02 \x01(\x08\"#\n\x0fGetEventRequest\x12\x10\n\x08\x65vent_id\x18\x01 \x01(\t\"\x8d\x01\n\x11ListEventsRequest\x12/\n\rstatus_filter\x18\x01 \x01(\x0e\x32\x18.sgea.events.EventStatus\x12\x31\n\x11\x65vent_type_filter\x18\x02 \x01(\x0e\x32\x16.sgea.events.EventType\x12\x14\n\x0corganizer_id\x18\x03 \x01(\t\"(\n\x14SeatOperationRequest\x12\x10\n\x08\x65vent_id\x18\x01 \x01(\t\"\x8e\x03\n\rEventResponse\x12\x10\n\x08\x65vent_id\x18\x01 \x01(\t\x12\r\n\x05title\x18\x02 \x01(\t\x12\x13\n\x0b\x64\x65scription\x18\x03 \x01(\t\x12*\n\nevent_type\x18\x04 \x01(\x0e\x32\x16.sgea.events.EventType\x12\x10\n\x08location\x18\x05 \x01(\t\x12\x12\n\nstart_time\x18\x06 \x01(\t\x12\x10\n\x08\x65nd_time\x18\x07 \x01(\t\x12\x10\n\x08\x63\x61pacity\x18\x08 \x01(\x05\x12\x16\n\x0eoccupied_seats\x18\t \x01(\x05\x12\x17\n\x0f\x61vailable_seats\x18\n \x01(\x05\x12\x14\n\x0corganizer_id\x18\x0b \x01(\t\x12(\n\x06status\x18\x0c \x01(\x0e\x32\x18.sgea.events.EventStatus\x12\x12\n\ncreated_at\x18\r \x01(\t\x12\x16\n\x0eworkload_hours\x18\x0e \x01(\x05\x12\x1a\n\x12issues_certificate\x18\x0f \x01(\x08\x12\x18\n\x10\x61uto_reopen_seat\x18\x10 \x01(\x08\"@\n\x12ListEventsResponse\x12*\n\x06\x65vents\x18\x01 \x03(\x0b\x32\x1a.sgea.events.EventResponse\"\x19\n\x17GetEventsSummaryRequest\"\xad\x01\n\x15\x45ventsSummaryResponse\x12\x14\n\x0ctotal_events\x18\x01 \x01(\x05\x12\x16\n\x0epending_events\x18\x02 \x01(\x05\x12\x17\n\x0f\x61pproved_events\x18\x03 \x01(\x05\x12\x17\n\x0frejected_events\x18\x04 \x01(\x05\x12\x16\n\x0etotal_capacity\x18\x05 \x01(\x05\x12\x1c\n\x14total_occupied_seats\x18\x06 \x01(\x05*q\n\tEventType\x12\x1a\n\x16\x45VENT_TYPE_UNSPECIFIED\x10\x00\x12\x11\n\rACADEMIC_WEEK\x10\x01\x12\x0b\n\x07LECTURE\x10\x02\x12\x0e\n\nMINICOURSE\x10\x03\x12\x0c\n\x08WORKSHOP\x10\x04\x12\n\n\x06SPORTS\x10\x05*c\n\x0b\x45ventStatus\x12\x1c\n\x18\x45VENT_STATUS_UNSPECIFIED\x10\x00\x12\x0b\n\x07PENDING\x10\x01\x12\x0c\n\x08\x41PPROVED\x10\x02\x12\x0c\n\x08REJECTED\x10\x03\x12\r\n\tCANCELLED\x10\x04\x32\x82\x05\n\rEventsService\x12J\n\x0b\x43reateEvent\x12\x1f.sgea.events.CreateEventRequest\x1a\x1a.sgea.events.EventResponse\x12J\n\x0bUpdateEvent\x12\x1f.sgea.events.UpdateEventRequest\x1a\x1a.sgea.events.EventResponse\x12J\n\x0bReviewEvent\x12\x1f.sgea.events.ReviewEventRequest\x1a\x1a.sgea.events.EventResponse\x12\x44\n\x08GetEvent\x12\x1c.sgea.events.GetEventRequest\x1a\x1a.sgea.events.EventResponse\x12M\n\nListEvents\x12\x1e.sgea.events.ListEventsRequest\x1a\x1f.sgea.events.ListEventsResponse\x12L\n\x0bReserveSeat\x12!.sgea.events.SeatOperationRequest\x1a\x1a.sgea.events.EventResponse\x12L\n\x0bReleaseSeat\x12!.sgea.events.SeatOperationRequest\x1a\x1a.sgea.events.EventResponse\x12\\\n\x10GetEventsSummary\x12$.sgea.events.GetEventsSummaryRequest\x1a\".sgea.events.EventsSummaryResponseb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
 _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'sgea.src.protos.events_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
-  _globals['_EVENTTYPE']._serialized_start=1361
-  _globals['_EVENTTYPE']._serialized_end=1462
-  _globals['_EVENTSTATUS']._serialized_start=1464
-  _globals['_EVENTSTATUS']._serialized_end=1563
+  _globals['_EVENTTYPE']._serialized_start=1751
+  _globals['_EVENTTYPE']._serialized_end=1864
+  _globals['_EVENTSTATUS']._serialized_start=1866
+  _globals['_EVENTSTATUS']._serialized_end=1965
   _globals['_CREATEEVENTREQUEST']._serialized_start=46
-  _globals['_CREATEEVENTREQUEST']._serialized_end=242
-  _globals['_UPDATEEVENTREQUEST']._serialized_start=245
-  _globals['_UPDATEEVENTREQUEST']._serialized_end=487
-  _globals['_REVIEWEVENTREQUEST']._serialized_start=489
-  _globals['_REVIEWEVENTREQUEST']._serialized_end=544
-  _globals['_GETEVENTREQUEST']._serialized_start=546
-  _globals['_GETEVENTREQUEST']._serialized_end=581
-  _globals['_LISTEVENTSREQUEST']._serialized_start=584
-  _globals['_LISTEVENTSREQUEST']._serialized_end=725
-  _globals['_SEATOPERATIONREQUEST']._serialized_start=727
-  _globals['_SEATOPERATIONREQUEST']._serialized_end=767
-  _globals['_EVENTRESPONSE']._serialized_start=770
-  _globals['_EVENTRESPONSE']._serialized_end=1090
-  _globals['_LISTEVENTSRESPONSE']._serialized_start=1092
-  _globals['_LISTEVENTSRESPONSE']._serialized_end=1156
-  _globals['_GETEVENTSSUMMARYREQUEST']._serialized_start=1158
-  _globals['_GETEVENTSSUMMARYREQUEST']._serialized_end=1183
-  _globals['_EVENTSSUMMARYRESPONSE']._serialized_start=1186
-  _globals['_EVENTSSUMMARYRESPONSE']._serialized_end=1359
-  _globals['_EVENTSSERVICE']._serialized_start=1566
-  _globals['_EVENTSSERVICE']._serialized_end=2208
+  _globals['_CREATEEVENTREQUEST']._serialized_end=398
+  _globals['_UPDATEEVENTREQUEST']._serialized_start=401
+  _globals['_UPDATEEVENTREQUEST']._serialized_end=799
+  _globals['_REVIEWEVENTREQUEST']._serialized_start=801
+  _globals['_REVIEWEVENTREQUEST']._serialized_end=856
+  _globals['_GETEVENTREQUEST']._serialized_start=858
+  _globals['_GETEVENTREQUEST']._serialized_end=893
+  _globals['_LISTEVENTSREQUEST']._serialized_start=896
+  _globals['_LISTEVENTSREQUEST']._serialized_end=1037
+  _globals['_SEATOPERATIONREQUEST']._serialized_start=1039
+  _globals['_SEATOPERATIONREQUEST']._serialized_end=1079
+  _globals['_EVENTRESPONSE']._serialized_start=1082
+  _globals['_EVENTRESPONSE']._serialized_end=1480
+  _globals['_LISTEVENTSRESPONSE']._serialized_start=1482
+  _globals['_LISTEVENTSRESPONSE']._serialized_end=1546
+  _globals['_GETEVENTSSUMMARYREQUEST']._serialized_start=1548
+  _globals['_GETEVENTSSUMMARYREQUEST']._serialized_end=1573
+  _globals['_EVENTSSUMMARYRESPONSE']._serialized_start=1576
+  _globals['_EVENTSSUMMARYRESPONSE']._serialized_end=1749
+  _globals['_EVENTSSERVICE']._serialized_start=1968
+  _globals['_EVENTSSERVICE']._serialized_end=2610
 # @@protoc_insertion_point(module_scope)

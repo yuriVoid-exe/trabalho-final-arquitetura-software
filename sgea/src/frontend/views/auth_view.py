@@ -1,24 +1,32 @@
 import streamlit as st
 
 from sgea.src.frontend.viewmodels.auth_vm import AuthViewModel
-from sgea.src.frontend.views.components import render_hero
+from sgea.src.frontend.viewmodels.dashboard_vm import DashboardViewModel
+from sgea.src.frontend.views.components import (
+    render_certificate_card,
+    render_hero,
+    render_lottie_success,
+)
 
 
-def render_auth_view(auth_vm: AuthViewModel) -> None:
+def render_auth_view(
+    auth_vm: AuthViewModel, dash_vm: DashboardViewModel
+) -> None:
     render_hero(
-        title="SGEA — Eventos Acadêmicos",
+        title="SGEA — Eventos Acadêmicos (IFNMG Campus Janaúba)",
         subtitle="Arquitetura SOA + Microsserviços gRPC com interface MVVM reativa.",
         badge="Portal Universitário",
-        chips=["JWT + RBAC", "gRPC", "SOA", "Database-per-Service"],
     )
 
     if toast := auth_vm.pop_toast():
         st.toast(toast, icon=":material/check_circle:")
 
-    _, col_center, _ = st.columns([1, 1.4, 1])
+    _, col_center, _ = st.columns([0.8, 1.6, 0.8])
     with col_center:
         with st.container(key="auth_panel"):
-            tab_login, tab_register = st.tabs(["Entrar", "Criar Conta"])
+            tab_login, tab_register, tab_verify = st.tabs(
+                ["Entrar", "Criar Conta", "Validar Certificado"]
+            )
 
             with tab_login:
                 with st.form("login_form"):
@@ -66,3 +74,26 @@ def render_auth_view(auth_vm: AuthViewModel) -> None:
 
                 if auth_vm.error_message:
                     st.error(auth_vm.error_message, icon=":material/error:")
+
+            with tab_verify:
+                st.caption(
+                    "Verificação pública de autenticidade (RNF-06). "
+                    "Informe o código impresso no certificado."
+                )
+                with st.form("verify_cert_form"):
+                    code = st.text_input(
+                        "Código do certificado", placeholder="Ex.: SGEA-1A2B3C4D"
+                    )
+                    verify_sub = st.form_submit_button(
+                        "Validar Autenticidade",
+                        type="primary",
+                        icon=":material/verified:",
+                        width="stretch",
+                    )
+                if verify_sub and code.strip():
+                    cert = dash_vm.verify_certificate(code)
+                    if cert:
+                        render_lottie_success(key="public_cert_ok", height=80)
+                        render_certificate_card(cert)
+                    elif err := dash_vm.pop_error():
+                        st.error(err, icon=":material/error:")

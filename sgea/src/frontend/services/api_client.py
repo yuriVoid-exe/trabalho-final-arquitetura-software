@@ -7,6 +7,7 @@ from sgea.src.frontend.models.dtos import (
     AuthSessionDTO,
     CertificateDTO,
     EventDTO,
+    EventRegistrantDTO,
     NotificationDTO,
     OrchestratedRegistrationDTO,
     RegistrationDTO,
@@ -157,6 +158,9 @@ class SgeaApiClient:
         start_time: str,
         end_time: str,
         capacity: int,
+        workload_hours: int = 4,
+        issues_certificate: bool = True,
+        auto_reopen_seat: bool = True,
     ) -> EventDTO:
         data = self._request(
             "POST",
@@ -170,6 +174,9 @@ class SgeaApiClient:
                 "start_time": start_time,
                 "end_time": end_time,
                 "capacity": capacity,
+                "workload_hours": workload_hours,
+                "issues_certificate": issues_certificate,
+                "auto_reopen_seat": auto_reopen_seat,
             },
         )
         return EventDTO.model_validate(data)
@@ -185,6 +192,9 @@ class SgeaApiClient:
         start_time: str,
         end_time: str,
         capacity: int,
+        workload_hours: int = 4,
+        issues_certificate: bool = True,
+        auto_reopen_seat: bool = True,
     ) -> EventDTO:
         data = self._request(
             "PUT",
@@ -198,6 +208,9 @@ class SgeaApiClient:
                 "start_time": start_time,
                 "end_time": end_time,
                 "capacity": capacity,
+                "workload_hours": workload_hours,
+                "issues_certificate": issues_certificate,
+                "auto_reopen_seat": auto_reopen_seat,
             },
         )
         return EventDTO.model_validate(data)
@@ -212,13 +225,13 @@ class SgeaApiClient:
         return EventDTO.model_validate(data)
 
     def register_in_event(
-        self, token: str, event_id: str
+        self, token: str, event_id: str, is_external: bool = False
     ) -> OrchestratedRegistrationDTO:
         data = self._request(
             "POST",
             f"{self.orchestrator_base_url}/api/v1/registrations",
             token=token,
-            json={"event_id": event_id},
+            json={"event_id": event_id, "is_external": is_external},
         )
         return OrchestratedRegistrationDTO.model_validate(data)
 
@@ -245,25 +258,25 @@ class SgeaApiClient:
 
     def list_event_registrations(
         self, token: str, event_id: str, include_cancelled: bool = False
-    ) -> list[RegistrationDTO]:
+    ) -> list[EventRegistrantDTO]:
         data = self._request(
             "GET",
             f"{self.orchestrator_base_url}/api/v1/events/{event_id}/registrations",
             token=token,
             params={"include_cancelled": include_cancelled},
         )
-        return [RegistrationDTO.model_validate(item) for item in data]
+        return [EventRegistrantDTO.model_validate(item) for item in data]
 
     def record_attendance(
         self, token: str, registration_id: str, attended: bool
-    ) -> RegistrationDTO:
+    ) -> EventRegistrantDTO:
         data = self._request(
             "PATCH",
             f"{self.orchestrator_base_url}/api/v1/registrations/{registration_id}/attendance",
             token=token,
             json={"attended": attended},
         )
-        return RegistrationDTO.model_validate(data)
+        return EventRegistrantDTO.model_validate(data)
 
     def issue_certificate(
         self, token: str, registration_id: str
@@ -272,6 +285,13 @@ class SgeaApiClient:
             "GET",
             f"{self.orchestrator_base_url}/api/v1/registrations/{registration_id}/certificate",
             token=token,
+        )
+        return CertificateDTO.model_validate(data)
+
+    def verify_certificate(self, certificate_code: str) -> CertificateDTO:
+        data = self._request(
+            "GET",
+            f"{self.orchestrator_base_url}/api/v1/certificates/verify/{certificate_code.strip()}",
         )
         return CertificateDTO.model_validate(data)
 

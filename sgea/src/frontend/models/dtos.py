@@ -28,6 +28,9 @@ class EventDTO(BaseModel):
     organizer_id: str
     status: str
     created_at: str
+    workload_hours: int = 4
+    issues_certificate: bool = True
+    auto_reopen_seat: bool = True
 
 
 class RegistrationDTO(BaseModel):
@@ -35,11 +38,27 @@ class RegistrationDTO(BaseModel):
     event_id: str
     user_id: str
     user_name: str
-    user_email: str
+    user_email: str = ""
     event_title: str
     status: str
     attendance_recorded: bool
     certificate_code: str
+    created_at: str
+    workload_hours: int = 4
+    issues_certificate: bool = True
+    is_external: bool = False
+
+
+class EventRegistrantDTO(BaseModel):
+    """Projeção LGPD (RNF-01): contém apenas o nome do inscrito."""
+
+    registration_id: str
+    event_id: str
+    user_id: str
+    user_name: str
+    event_title: str
+    status: str
+    attendance_recorded: bool
     created_at: str
 
 
@@ -57,6 +76,7 @@ class CertificateDTO(BaseModel):
     user_name: str
     certificate_code: str
     issued_at: str
+    workload_hours: int = 4
 
 
 class NotificationDTO(BaseModel):
@@ -83,3 +103,4 @@ class SummaryReportDTO(BaseModel):
     cancelled_registrations: int
     total_attendances: int
     certificates_issued: int
+    external_participants: int = 0

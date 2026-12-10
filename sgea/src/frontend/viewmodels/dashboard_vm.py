@@ -2,6 +2,7 @@ import streamlit as st
 
 from sgea.src.frontend.models.dtos import (
     CertificateDTO,
+    EventRegistrantDTO,
     NotificationDTO,
     RegistrationDTO,
     SummaryReportDTO,
@@ -43,7 +44,7 @@ class DashboardViewModel:
         try:
             reg = self.api.cancel_registration(self.auth_vm.token, registration_id)
             st.session_state.dash_toast = (
-                f"Inscrição em '{reg.event_title}' cancelada e vaga liberada."
+                f"Inscrição em '{reg.event_title}' cancelada."
             )
             return True
         except ApiError as exc:
@@ -52,7 +53,7 @@ class DashboardViewModel:
 
     def fetch_event_registrations(
         self, event_id: str, include_cancelled: bool = False
-    ) -> list[RegistrationDTO]:
+    ) -> list[EventRegistrantDTO]:
         try:
             return self.api.list_event_registrations(
                 self.auth_vm.token, event_id, include_cancelled=include_cancelled
@@ -75,6 +76,13 @@ class DashboardViewModel:
     def issue_certificate(self, registration_id: str) -> CertificateDTO | None:
         try:
             return self.api.issue_certificate(self.auth_vm.token, registration_id)
+        except ApiError as exc:
+            st.session_state.dash_error = exc.detail
+            return None
+
+    def verify_certificate(self, certificate_code: str) -> CertificateDTO | None:
+        try:
+            return self.api.verify_certificate(certificate_code)
         except ApiError as exc:
             st.session_state.dash_error = exc.detail
             return None

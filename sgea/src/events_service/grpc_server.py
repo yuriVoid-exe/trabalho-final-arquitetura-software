@@ -12,6 +12,7 @@ PROTO_TO_EVENT_TYPE = {
     events_pb2.LECTURE: EventType.LECTURE,
     events_pb2.MINICOURSE: EventType.MINICOURSE,
     events_pb2.WORKSHOP: EventType.WORKSHOP,
+    events_pb2.SPORTS: EventType.SPORTS,
 }
 EVENT_TYPE_TO_PROTO = {v: k for k, v in PROTO_TO_EVENT_TYPE.items()}
 
@@ -50,6 +51,9 @@ def _to_event_response(event: Event) -> events_pb2.EventResponse:
             event.status, events_pb2.EVENT_STATUS_UNSPECIFIED
         ),
         created_at=event.created_at.isoformat(),
+        workload_hours=event.workload_hours,
+        issues_certificate=event.issues_certificate,
+        auto_reopen_seat=event.auto_reopen_seat,
     )
 
 
@@ -80,6 +84,26 @@ class EventsGrpcServicer(events_pb2_grpc.EventsServiceServicer):
                 "A capacidade do evento deve ser maior que zero.",
             )
 
+        workload_hours = (
+            request.workload_hours if request.HasField("workload_hours") else 4
+        )
+        if workload_hours < 0:
+            await context.abort(
+                grpc.StatusCode.INVALID_ARGUMENT,
+                "A carga horária não pode ser negativa.",
+            )
+
+        issues_certificate = (
+            request.issues_certificate
+            if request.HasField("issues_certificate")
+            else True
+        )
+        auto_reopen_seat = (
+            request.auto_reopen_seat
+            if request.HasField("auto_reopen_seat")
+            else True
+        )
+
         try:
             start_dt = _parse_iso_datetime(request.start_time)
             end_dt = _parse_iso_datetime(request.end_time)
@@ -106,6 +130,9 @@ class EventsGrpcServicer(events_pb2_grpc.EventsServiceServicer):
             occupied_seats=0,
             organizer_id=request.organizer_id.strip(),
             status=EventStatus.PENDING,
+            workload_hours=workload_hours,
+            issues_certificate=issues_certificate,
+            auto_reopen_seat=auto_reopen_seat,
         )
 
         async with async_session_maker() as db:
@@ -139,6 +166,11 @@ class EventsGrpcServicer(events_pb2_grpc.EventsServiceServicer):
             await context.abort(
                 grpc.StatusCode.INVALID_ARGUMENT,
                 "A capacidade do evento deve ser maior que zero.",
+            )
+        if request.HasField("workload_hours") and request.workload_hours < 0:
+            await context.abort(
+                grpc.StatusCode.INVALID_ARGUMENT,
+                "A carga horária não pode ser negativa.",
             )
 
         try:
@@ -195,6 +227,12 @@ class EventsGrpcServicer(events_pb2_grpc.EventsServiceServicer):
             event.start_time = start_dt
             event.end_time = end_dt
             event.capacity = request.capacity
+            if request.HasField("workload_hours"):
+                event.workload_hours = request.workload_hours
+            if request.HasField("issues_certificate"):
+                event.issues_certificate = request.issues_certificate
+            if request.HasField("auto_reopen_seat"):
+                event.auto_reopen_seat = request.auto_reopen_seat
             event.updated_at = datetime.now(timezone.utc)
 
             await db.commit()
@@ -304,7 +342,6 @@ class EventsGrpcServicer(events_pb2_grpc.EventsServiceServicer):
             )
 
         async with async_session_maker() as db:
-            # Atualização atômica condicional para evitar overbooking concorrente
             stmt = (
                 update(Event)
                 .where(

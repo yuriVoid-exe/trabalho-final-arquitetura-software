@@ -14,7 +14,7 @@ from sgea.src.frontend.views.components import (
 
 @st.fragment
 def _catalog_fragment(events_vm: EventsViewModel) -> None:
-    col_f1, col_f2 = st.columns([2, 1])
+    col_f1, col_f2, col_f3 = st.columns([2, 1.2, 1.1])
     search_term = col_f1.text_input(
         "Buscar evento",
         placeholder="Digite título ou local...",
@@ -25,6 +25,12 @@ def _catalog_fragment(events_vm: EventsViewModel) -> None:
         options=["ALL", *EVENT_TYPE_LABELS.keys()],
         format_func=lambda k: "Todos" if k == "ALL" else EVENT_TYPE_LABELS[k],
         key="part_type_filter",
+    )
+    is_external = col_f3.checkbox(
+        "Visitante externo",
+        value=False,
+        key="part_is_external",
+        help="Marque caso não pertença ao quadro interno do campus.",
     )
 
     events = events_vm.fetch_events(
@@ -71,7 +77,7 @@ def _catalog_fragment(events_vm: EventsViewModel) -> None:
                     disabled=ev.available_seats <= 0,
                     width="stretch",
                 ):
-                    events_vm.enroll(ev.event_id)
+                    events_vm.enroll(ev.event_id, is_external=is_external)
                     st.rerun()
 
 
@@ -101,10 +107,13 @@ def _my_registrations_fragment(dash_vm: DashboardViewModel) -> None:
                     f"</div>"
                 )
                 presenca = "✅ Presença confirmada" if reg.attendance_recorded else "⏳ Aguardando presença"
-                st.caption(f"Inscrito em {format_iso_dt(reg.created_at)} • {presenca}")
+                cert_info = f" • {reg.workload_hours}h" if reg.issues_certificate else " • Sem certificado"
+                st.caption(
+                    f"Inscrito em {format_iso_dt(reg.created_at)} • {presenca}{cert_info}"
+                )
             with c2:
                 if reg.status == "CONFIRMED":
-                    if reg.attendance_recorded:
+                    if reg.attendance_recorded and reg.issues_certificate:
                         if st.button(
                             "Certificado",
                             key=f"btn_cert_{reg.registration_id}",

@@ -9,20 +9,14 @@ enum RegistrationStatus {
 }
 
 service RegistrationsService {
-  // Inscrição e cancelamento (Participante)
   rpc CreateRegistration (CreateRegistrationRequest) returns (RegistrationResponse);
   rpc CancelRegistration (CancelRegistrationRequest) returns (RegistrationResponse);
-
-  // Consultas
   rpc GetRegistration (GetRegistrationRequest) returns (RegistrationResponse);
   rpc ListEventRegistrations (ListEventRegistrationsRequest) returns (ListRegistrationsResponse);
   rpc ListUserRegistrations (ListUserRegistrationsRequest) returns (ListRegistrationsResponse);
-
-  // Presença (Organizador) e Certificado (Participante)
   rpc RecordAttendance (RecordAttendanceRequest) returns (RegistrationResponse);
   rpc IssueCertificate (IssueCertificateRequest) returns (CertificateResponse);
-
-  // Dados agregados para relatórios gerais (Admin)
+  rpc VerifyCertificate (VerifyCertificateRequest) returns (CertificateResponse);
   rpc GetRegistrationsSummary (GetRegistrationsSummaryRequest) returns (RegistrationsSummaryResponse);
 }
 
@@ -32,6 +26,9 @@ message CreateRegistrationRequest {
   string user_name = 3;
   string user_email = 4;
   string event_title = 5;
+  optional int32 workload_hours = 6;
+  optional bool issues_certificate = 7;
+  optional bool is_external = 8;
 }
 
 message CancelRegistrationRequest {
@@ -65,6 +62,10 @@ message IssueCertificateRequest {
   bool requester_is_admin = 3;
 }
 
+message VerifyCertificateRequest {
+  string certificate_code = 1;
+}
+
 message RegistrationResponse {
   string registration_id = 1;
   string event_id = 2;
@@ -76,6 +77,9 @@ message RegistrationResponse {
   bool attendance_recorded = 8;
   string certificate_code = 9;
   string created_at = 10;
+  int32 workload_hours = 11;
+  bool issues_certificate = 12;
+  bool is_external = 13;
 }
 
 message ListRegistrationsResponse {
@@ -90,6 +94,7 @@ message CertificateResponse {
   string user_name = 5;
   string certificate_code = 6;
   string issued_at = 7;
+  int32 workload_hours = 8;
 }
 
 message GetRegistrationsSummaryRequest {}
@@ -100,4 +105,5 @@ message RegistrationsSummaryResponse {
   int32 cancelled_registrations = 3;
   int32 total_attendances = 4;
   int32 certificates_issued = 5;
+  int32 external_participants = 6;
 }

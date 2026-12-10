@@ -8,6 +8,7 @@ enum EventType {
   LECTURE = 2;
   MINICOURSE = 3;
   WORKSHOP = 4;
+  SPORTS = 5;
 }
 
 enum EventStatus {
@@ -19,22 +20,13 @@ enum EventStatus {
 }
 
 service EventsService {
-  // Criação e edição (Organizador / Admin)
   rpc CreateEvent (CreateEventRequest) returns (EventResponse);
   rpc UpdateEvent (UpdateEventRequest) returns (EventResponse);
-
-  // Aprovação ou rejeição (Admin)
   rpc ReviewEvent (ReviewEventRequest) returns (EventResponse);
-
-  // Consultas
   rpc GetEvent (GetEventRequest) returns (EventResponse);
   rpc ListEvents (ListEventsRequest) returns (ListEventsResponse);
-
-  // Controle transacional de vagas (usado pelo Orquestrador no fluxo de inscrição)
   rpc ReserveSeat (SeatOperationRequest) returns (EventResponse);
   rpc ReleaseSeat (SeatOperationRequest) returns (EventResponse);
-
-  // Dados agregados para relatórios gerais (Admin)
   rpc GetEventsSummary (GetEventsSummaryRequest) returns (EventsSummaryResponse);
 }
 
@@ -43,10 +35,13 @@ message CreateEventRequest {
   string description = 2;
   EventType event_type = 3;
   string location = 4;
-  string start_time = 5; // ISO-8601 UTC
-  string end_time = 6;   // ISO-8601 UTC
+  string start_time = 5;
+  string end_time = 6;
   int32 capacity = 7;
   string organizer_id = 8;
+  optional int32 workload_hours = 9;
+  optional bool issues_certificate = 10;
+  optional bool auto_reopen_seat = 11;
 }
 
 message UpdateEventRequest {
@@ -60,11 +55,14 @@ message UpdateEventRequest {
   string start_time = 8;
   string end_time = 9;
   int32 capacity = 10;
+  optional int32 workload_hours = 11;
+  optional bool issues_certificate = 12;
+  optional bool auto_reopen_seat = 13;
 }
 
 message ReviewEventRequest {
   string event_id = 1;
-  bool approve = 2; // true = APPROVED, false = REJECTED
+  bool approve = 2;
 }
 
 message GetEventRequest {
@@ -72,9 +70,9 @@ message GetEventRequest {
 }
 
 message ListEventsRequest {
-  EventStatus status_filter = 1;    // UNSPECIFIED = sem filtro
-  EventType event_type_filter = 2;  // UNSPECIFIED = sem filtro
-  string organizer_id = 3;          // vazio = sem filtro
+  EventStatus status_filter = 1;
+  EventType event_type_filter = 2;
+  string organizer_id = 3;
 }
 
 message SeatOperationRequest {
@@ -95,6 +93,9 @@ message EventResponse {
   string organizer_id = 11;
   EventStatus status = 12;
   string created_at = 13;
+  int32 workload_hours = 14;
+  bool issues_certificate = 15;
+  bool auto_reopen_seat = 16;
 }
 
 message ListEventsResponse {

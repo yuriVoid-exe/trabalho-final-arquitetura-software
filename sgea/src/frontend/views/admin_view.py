@@ -8,27 +8,6 @@ from sgea.src.frontend.views.components import (
     render_kpi_card,
 )
 
-_TEXT = "#e8ecff"
-_GRID = "rgba(148, 163, 255, 0.14)"
-
-
-def _style_figure(fig: go.Figure, title: str) -> go.Figure:
-    """Aplica o tema 'Constelação' (fundo transparente, tipografia e grade sutil)."""
-    fig.update_layout(
-        title=dict(text=title, font=dict(family="Space Grotesk, Inter, sans-serif", size=16)),
-        height=320,
-        margin=dict(l=20, r=20, t=50, b=20),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Inter, sans-serif", color=_TEXT),
-        bargap=0.35,
-        transition=dict(duration=600, easing="cubic-in-out"),
-    )
-    fig.update_xaxes(showgrid=False, linecolor=_GRID, tickfont=dict(color=_TEXT))
-    fig.update_yaxes(gridcolor=_GRID, zerolinecolor=_GRID, tickfont=dict(color=_TEXT))
-    fig.update_traces(marker_line_width=0, selector=dict(type="bar"))
-    return fig
-
 
 def render_admin_view(
     events_vm: EventsViewModel, dash_vm: DashboardViewModel
@@ -51,25 +30,13 @@ def render_admin_view(
         if summary:
             k1, k2, k3, k4 = st.columns(4)
             with k1:
-                render_kpi_card(
-                    0, "Total de Eventos", summary.total_events,
-                    icon="📅", accent="#a5b4fc",
-                )
+                render_kpi_card(0, "Total de Eventos", summary.total_events)
             with k2:
-                render_kpi_card(
-                    1, "Eventos Aprovados", summary.approved_events,
-                    icon="✅", accent="#bef264",
-                )
+                render_kpi_card(1, "Inscrições Confirmadas", summary.confirmed_registrations)
             with k3:
-                render_kpi_card(
-                    2, "Inscrições Confirmadas", summary.confirmed_registrations,
-                    icon="🎟️", accent="#67e8f9",
-                )
+                render_kpi_card(2, "População Externa", summary.external_participants)
             with k4:
-                render_kpi_card(
-                    3, "Certificados Emitidos", summary.certificates_issued,
-                    icon="🎓", accent="#fcd34d",
-                )
+                render_kpi_card(3, "Certificados Emitidos", summary.certificates_issued)
 
             c_left, c_right = st.columns(2)
             with c_left:
@@ -82,33 +49,39 @@ def render_admin_view(
                                 summary.pending_events,
                                 summary.rejected_events,
                             ],
-                            marker_color=["#a3e635", "#fbbf24", "#fb7185"],
+                            marker_color=["#22c55e", "#f59e0b", "#ef4444"],
                         )
                     ]
                 )
-                st.plotly_chart(
-                    _style_figure(fig_events, "Eventos por Status"), width="stretch"
+                fig_events.update_layout(
+                    title="Eventos por Status",
+                    height=320,
+                    margin=dict(l=20, r=20, t=45, b=20),
                 )
+                st.plotly_chart(fig_events, width="stretch")
 
             with c_right:
                 fig_regs = go.Figure(
                     data=[
                         go.Bar(
-                            x=["Confirmadas", "Presenças", "Certificados", "Canceladas"],
+                            x=["Confirmadas", "Presenças", "Certificados", "Público Externo", "Canceladas"],
                             y=[
                                 summary.confirmed_registrations,
                                 summary.total_attendances,
                                 summary.certificates_issued,
+                                summary.external_participants,
                                 summary.cancelled_registrations,
                             ],
-                            marker_color=["#22d3ee", "#7c5cff", "#a3e635", "#94a3b8"],
+                            marker_color=["#3b82f6", "#10b981", "#8b5cf6", "#06b6d4", "#94a3b8"],
                         )
                     ]
                 )
-                st.plotly_chart(
-                    _style_figure(fig_regs, "Funil de Inscrições e Certificados"),
-                    width="stretch",
+                fig_regs.update_layout(
+                    title="Funil de Inscrições e População Atendida",
+                    height=320,
+                    margin=dict(l=20, r=20, t=45, b=20),
                 )
+                st.plotly_chart(fig_regs, width="stretch")
 
     with tab_approve:
         pending_events = events_vm.fetch_events(status_filter="PENDING")
