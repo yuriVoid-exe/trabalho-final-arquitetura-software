@@ -45,31 +45,51 @@ flowchart TB
 ```
 
 ### Topologia dos 6 Serviços (Docker Compose)
-Container	Papel Arquitetural	Portas	Persistência Isolada
-sgea-auth-service	Serviço Corporativo SOA (JWT, RBAC e Usuários)	REST :8001 / gRPC :50051	auth.db (auth_data)
-sgea-notification-service	Serviço Corporativo SOA (Notificações e Logs)	REST :8004 / gRPC :50054	notifications.db (notifications_data)
-sgea-events-service	Microsserviço de Domínio (Eventos, aprovação e vagas)	gRPC :50052 / Health :8002	events.db (events_data)
-sgea-registrations-service	Microsserviço de Domínio (Inscrições, presença, certificados)	gRPC :50053 / Health :8003	registrations.db (registrations_data)
-sgea-orchestrator	API Gateway & Orquestrador Saga	REST :8000	Stateless
-sgea-frontend	Interface Web Reativa (Streamlit MVVM)	HTTP/WSS :8501	Stateless
-👥 3. Perfis de Usuário e Controle de Acesso (JWT + RBAC)
-Perfil	Permissões Principais
-Administrador (ADMIN)	Gerencia usuários (cria, altera papel, ativa/desativa e exclui), aprova/rejeita eventos e consulta relatórios gerais (incluindo população externa atendida).
-Organizador (ORGANIZER)	Submete e edita seus próprios eventos, define carga horária/certificação/remanejamento, visualiza inscritos (LGPD: apenas nome) e registra presença via celular.
-Participante (PARTICIPANT)	Consulta programação aprovada, realiza inscrição orquestrada, cancela vaga, consulta notificações e emite certificados verificáveis publicamente.
-⚖️ 4. Principais Decisões Arquiteturais (ADRs)
-Aspecto	Enunciado Original	Decisão Implementada no SGEA
-Framework Web	Python + Flask	Python + FastAPI (ASGI) — suporte nativo async/await, Pydantic v2 e OpenAPI automático.
-Comunicação	100% REST/JSON	Híbrida: REST/JSON na borda (Gateway/SOA) + gRPC/Protobuf (.proto) assíncrono na malha interna.
-Consistência	Fluxo síncrono simples	Padrão Saga Orquestrado com reserva atômica (ReserveSeat) e compensação automática (ReleaseSeat).
-Dados	Banco próprio por domínio	Database-per-Service estrito com volumes Docker isolados e SQLAlchemy assíncrono (aiosqlite).
-Interface	Não especificada	Streamlit no padrão MVVM com @st.fragment, @st.dialog e telas personalizadas por perfil RBAC.
-📚 5. Documentação e Artefatos Acadêmicos
-📄 Documentação Final Completa (Markdown)
-📋 Levantamento de Requisitos — IFNMG Campus Janaúba (e evidências originais em docs/evidencias/)
-📐 Diagrama de Casos de Uso UML (OOAD) & Fluxo da IV Semana Integrada
-📂 6. Estrutura do Repositório
-Text
+
+| Container | Papel Arquitetural | Portas | Persistência Isolada |
+| :--- | :--- | :---: | :--- |
+| **`sgea-auth-service`** | Serviço Corporativo **SOA** (JWT, RBAC e Usuários) | REST `:8001` / gRPC `:50051` | `auth.db` (`auth_data`) |
+| **`sgea-notification-service`** | Serviço Corporativo **SOA** (Notificações e Logs) | REST `:8004` / gRPC `:50054` | `notifications.db` (`notifications_data`) |
+| **`sgea-events-service`** | Microsserviço de **Domínio** (Eventos, aprovação e vagas) | gRPC `:50052` / Health `:8002` | `events.db` (`events_data`) |
+| **`sgea-registrations-service`** | Microsserviço de **Domínio** (Inscrições, presença, certificados) | gRPC `:50053` / Health `:8003` | `registrations.db` (`registrations_data`) |
+| **`sgea-orchestrator`** | **API Gateway & Orquestrador Saga** | REST `:8000` | *Stateless* |
+| **`sgea-frontend`** | Interface Web Reativa (**Streamlit MVVM**) | HTTP/WSS `:8501` | *Stateless* |
+
+---
+
+## 👥 3. Perfis de Usuário e Controle de Acesso (JWT + RBAC)
+
+| Perfil | Permissões Principais |
+| :--- | :--- |
+| **Administrador (`ADMIN`)** | Gerencia usuários (cria, altera papel, ativa/desativa e exclui), aprova/rejeita eventos e consulta relatórios gerais (incluindo população externa atendida). |
+| **Organizador (`ORGANIZER`)** | Submete e edita seus próprios eventos, define carga horária/certificação/remanejamento, visualiza inscritos (LGPD: apenas nome) e registra presença via celular. |
+| **Participante (`PARTICIPANT`)** | Consulta programação aprovada, realiza inscrição orquestrada, cancela vaga, consulta notificações e emite certificados verificáveis publicamente. |
+
+---
+
+## ⚖️ 4. Principais Decisões Arquiteturais (ADRs)
+
+| Aspecto | Enunciado Original | Decisão Implementada no SGEA |
+| :--- | :--- | :--- |
+| **Framework Web** | Python + Flask | **Python + FastAPI (ASGI)** — suporte nativo `async/await`, Pydantic v2 e OpenAPI automático. |
+| **Comunicação** | 100% REST/JSON | **Híbrida:** REST/JSON na borda (Gateway/SOA) + **gRPC/Protobuf (`.proto`)** assíncrono na malha interna. |
+| **Consistência** | Fluxo síncrono simples | **Padrão Saga Orquestrado** com reserva atômica (`ReserveSeat`) e compensação automática (`ReleaseSeat`). |
+| **Dados** | Banco próprio por domínio | **Database-per-Service estrito** com volumes Docker isolados e SQLAlchemy assíncrono (`aiosqlite`). |
+| **Interface** | Não especificada | **Streamlit no padrão MVVM** com `@st.fragment`, `@st.dialog` e telas personalizadas por perfil RBAC. |
+
+---
+
+## 📚 5. Documentação e Artefatos Acadêmicos
+
+* 📄 **[Documentação Final Completa (Markdown)](docs/DOCUMENTACAO_FINAL_SGEA.md)**
+* 📋 **[Levantamento de Requisitos — IFNMG Campus Janaúba](docs/LEVANTAMENTO_REQUISITOS_IFNMG.md)** (e evidências originais em [`docs/evidencias/`](docs/evidencias/))
+* 📐 **[Diagrama de Casos de Uso UML (OOAD) & Fluxo da IV Semana Integrada](docs/CASO_DE_USO_IV_SEMANA_INTEGRADA.md)**
+
+---
+
+## 📂 6. Estrutura do Repositório
+
+```text
 .
 ├── .streamlit/config.toml           # Tema dark + enableStaticServing
 ├── Dockerfile                       # Build determinístico com uv
@@ -88,22 +108,34 @@ Text
     ├── registrations_service/       # Microsserviço de Domínio: Inscrições e Certificados
     ├── orchestrator/                # API Gateway REST e Orquestração Saga gRPC
     └── frontend/                    # Interface Streamlit MVVM (models, services, viewmodels, views)
-🚀 7. Como Executar, Popular e Testar
-Subir toda a arquitetura (Docker Compose)
-Bash
+```
+
+---
+
+## 🚀 7. Como Executar, Popular e Testar
+
+### Subir toda a arquitetura (Docker Compose)
+```bash
 docker compose up --build -d
 docker compose ps
-Interface Web (Streamlit MVVM): http://localhost:8501
-Swagger Orquestrador (Gateway): http://localhost:8000/docs
-Swagger Auth Service (SOA): http://localhost:8001/docs
-Swagger Notification Service (SOA): http://localhost:8004/docs
-Popular com o Caso de Uso (IV Semana Integrada do Conhecimento)
-Bash
+```
+
+* **Interface Web (Streamlit MVVM):** `http://localhost:8501`
+* **Swagger Orquestrador (Gateway):** `http://localhost:8000/docs`
+* **Swagger Auth Service (SOA):** `http://localhost:8001/docs`
+* **Swagger Notification Service (SOA):** `http://localhost:8004/docs`
+
+### Popular com o Caso de Uso (IV Semana Integrada do Conhecimento)
+```bash
 uv run python scripts/seed_iv_semana_integrada.py
-Contas de demonstração criadas pelo seed:
-Admin: admin@sgea.edu.br / admin123
-Organizador: coord.info@ifnmg.edu.br / ifnmg123
-Participantes: ana.agro@ifnmg.edu.br / ifnmg123 e lucas.info@ifnmg.edu.br / ifnmg123
-Executar a Suíte Completa de Testes (32 testes)
-Bash
+```
+
+*Contas de demonstração criadas pelo seed:*
+* **Admin:** `admin@sgea.edu.br` / `admin123`
+* **Organizador:** `coord.info@ifnmg.edu.br` / `ifnmg123`
+* **Participantes:** `ana.agro@ifnmg.edu.br` / `ifnmg123` e `lucas.info@ifnmg.edu.br` / `ifnmg123`
+
+### Executar a Suíte Completa de Testes (32 testes)
+```bash
 uv run pytest -v
+```
