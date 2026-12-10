@@ -22,8 +22,17 @@ html, body {
   background: transparent !important;
 }
 
-#MainMenu, footer, [data-testid="stToolbar"], [data-testid="stDecoration"] {
+#MainMenu,
+footer,
+[data-testid="stAppDeployButton"],
+[data-testid="stMainMenu"],
+[data-testid="stStatusWidget"],
+[data-testid="stDecoration"] {
   display: none !important;
+}
+
+[data-testid="stToolbar"] {
+  background: transparent !important;
 }
 
 .block-container {
@@ -883,66 +892,111 @@ code {
   color: #1E242B !important;
 }
 
-
-/* ── Sidebar Branca Institucional (#FFFFFF com proteção da marca IF) ── */
-[data-testid="stSidebar"] {
-  background: #FFFFFF !important;
-  backdrop-filter: none !important;
-  border-right: 1px solid #E2E8F0 !important;
+/* ── Sidebar no Tema Vidro Escuro (apenas a logo do IFNMG em fundo branco) ── */
+[data-testid="stSidebar"],
+[data-testid="stSidebar"] > div,
+[data-testid="stSidebarContent"] {
+  background: rgba(6, 16, 12, 0.78) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
 }
 
-[data-testid="stSidebar"] *,
-[data-testid="stSidebar"] .sb-brand,
-[data-testid="stSidebar"] .sb-name {
-  color: #1E242B !important;
+[data-testid="stSidebar"] {
+  border-right: 1px solid var(--line) !important;
 }
 
 [data-testid="stSidebar"] .sb-logo {
-  background: #FFFFFF;
-  padding: 6px 4px 10px;
-  border-bottom: 1px solid #E2E8F0;
-  margin-bottom: 1rem;
-  display: block;
+  display: inline-block !important;
+  background: #FFFFFF !important;
+  border-radius: 12px !important;
+  padding: 6px 12px !important;
+  margin-bottom: 1rem !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
 
 [data-testid="stSidebar"] .sb-logo img {
-  height: 44px;
-  width: auto;
+  height: 40px !important;
+  width: auto !important;
+  display: block !important;
+}
+
+[data-testid="stSidebar"] .sb-brand,
+[data-testid="stSidebar"] .sb-name {
+  color: #FFFFFF !important;
 }
 
 [data-testid="stSidebar"] .sb-mail {
-  color: #2F9E41 !important;
-  font-weight: 600;
+  color: var(--g) !important;
 }
 
 [data-testid="stSidebar"] .pill-mono {
-  color: #1E7E34 !important;
-  background: rgba(47, 158, 65, 0.12) !important;
-  border: 1px solid rgba(47, 158, 65, 0.30) !important;
+  color: var(--g) !important;
+  background: rgba(94, 224, 138, 0.12) !important;
+  border: 1px solid rgba(94, 224, 138, 0.35) !important;
 }
 
 [data-testid="stSidebar"] .sb-note {
-  color: #64748B !important;
-  border-top: 1px solid #E2E8F0 !important;
+  color: var(--muted) !important;
+  border-top: 1px solid var(--line) !important;
 }
 
 [data-testid="stSidebar"] .stButton > button {
-  background: #F8FAFC !important;
-  color: #1E242B !important;
-  border: 1px solid #CBD5E1 !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #FFFFFF !important;
+  border: 1px solid var(--line) !important;
 }
 
 [data-testid="stSidebar"] .stButton > button p,
 [data-testid="stSidebar"] .stButton > button span {
-  color: #1E242B !important;
+  color: #FFFFFF !important;
 }
 
 [data-testid="stSidebar"] .stButton > button:hover {
-  background: #FEE2E2 !important;
-  border-color: #CD191E !important;
+  background: rgba(225, 29, 72, 0.18) !important;
+  border-color: rgba(225, 29, 72, 0.55) !important;
 }
 
-[data-testid="stSidebar"] .stButton > button:hover p,
-[data-testid="stSidebar"] .stButton > button:hover span {
-  color: #CD191E !important;
+/* ── Botão Retrátil da Sidebar em formato Hambúrguer tradicional (☰) ── */
+[data-testid="stExpandSidebarButton"],
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stSidebarHeader"] button {
+  display: inline-flex !important;
+  visibility: visible !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 10px !important;
+  background: rgba(10, 24, 18, 0.80) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  backdrop-filter: blur(12px) !important;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease !important;
+}
+
+[data-testid="stExpandSidebarButton"]:hover,
+[data-testid="stSidebarCollapseButton"] button:hover,
+[data-testid="stSidebarHeader"] button:hover {
+  border-color: #5ee08a !important;
+  background: rgba(94, 224, 138, 0.15) !important;
+  transform: scale(1.05);
+}
+
+[data-testid="stExpandSidebarButton"] span,
+[data-testid="stExpandSidebarButton"] svg,
+[data-testid="stSidebarCollapseButton"] button span,
+[data-testid="stSidebarCollapseButton"] button svg,
+[data-testid="stSidebarHeader"] button span,
+[data-testid="stSidebarHeader"] button svg {
+  display: none !important;
+}
+
+[data-testid="stExpandSidebarButton"]::after,
+[data-testid="stSidebarCollapseButton"] button::after,
+[data-testid="stSidebarHeader"] button::after {
+  content: "☰";
+  font-family: system-ui, -apple-system, sans-serif !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  font-weight: 700 !important;
+  color: #5ee08a !important;
 }

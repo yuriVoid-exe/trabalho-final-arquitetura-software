@@ -1,10 +1,11 @@
 import streamlit as st
 
+_is_logged = bool(st.session_state.get("auth_token") and st.session_state.get("auth_user"))
 st.set_page_config(
     page_title="SGEA | IFNMG Campus Janaúba",
     page_icon="🎓",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="expanded" if _is_logged else "collapsed",
 )
 
 from sgea.src.frontend.services.api_client import SgeaApiClient

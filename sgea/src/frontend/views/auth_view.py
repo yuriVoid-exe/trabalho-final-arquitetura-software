@@ -272,6 +272,32 @@ div[class*="st-key-auth_glass"] [data-testid="stFormSubmitButton"] > button:hove
 div[class*="st-key-auth_glass"] [data-testid="stFormSubmitButton"] > button:active {
   transform: scale(0.98) !important;
 }
+
+div[class*="st-key-auth_glass"] .sgea-certificate {
+  background: #ffffff !important;
+  border: 2px solid #2F9E41 !important;
+  border-radius: 16px !important;
+  padding: 1.5rem !important;
+  text-align: center !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28) !important;
+}
+div[class*="st-key-auth_glass"] .sgea-certificate h2,
+div[class*="st-key-auth_glass"] .sgea-certificate p,
+div[class*="st-key-auth_glass"] .sgea-certificate strong {
+  color: #1E242B !important;
+}
+div[class*="st-key-auth_glass"] .sgea-cert-code {
+  display: inline-block !important;
+  margin-top: 0.85rem !important;
+  padding: 0.42rem 1rem !important;
+  border-radius: 8px !important;
+  background: #1E242B !important;
+  color: #F7AC1B !important;
+  font-family: monospace !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.09em !important;
+}
 </style>
 """
 
